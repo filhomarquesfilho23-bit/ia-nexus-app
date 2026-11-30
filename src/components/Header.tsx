@@ -8,7 +8,6 @@ import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
 import { detectVoiceCommand } from '../utils/voiceCommands';
-import { PWAInstallButton } from './PWAInstallButton';
 import agenteTelaAvatar from '../assets/images/agente_tela_avatar_1796049213790.jpg';
 
 export type NavTab = 'home' | 'tools' | 'library' | 'favorites' | 'history';
@@ -440,8 +439,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="hidden sm:inline">Tela</span>
               </button>
             )}
-
-            <PWAInstallButton variant="header" />
 
             <button
               onClick={() => {

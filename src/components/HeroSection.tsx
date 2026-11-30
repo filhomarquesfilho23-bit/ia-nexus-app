@@ -18,7 +18,6 @@ import { feedback } from '../utils/feedback';
 import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
-import { PWAInstallButton } from './PWAInstallButton';
 import { ROBOT_AVATARS, CATEGORY_ROBOT_AVATARS } from '../utils/robotAvatars';
 
 interface HeroSectionProps {
@@ -159,59 +158,57 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#000000] border-b border-cyan-950/60 pt-6 pb-12 sm:pb-16 lg:pb-20">
+    <section className="relative overflow-hidden bg-[#000000] border-b border-cyan-950/60 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pb-10">
       {/* Neon Cybernetic Background Accents */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#00e5ff]/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none translate-x-1/3" />
       <div className="absolute inset-0 bg-[radial-gradient(#00e5ff_1px,transparent_1px)] [background-size:32px_32px] opacity-[0.03] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
           
           {/* Left Column: Hero Copy & Actions */}
-          <div className="lg:col-span-7 space-y-6 sm:space-y-8 text-center lg:text-left">
+          <div className="lg:col-span-7 space-y-3 sm:space-y-4 text-center lg:text-left">
             
             {/* Status Pill Badge */}
-            <div className="inline-flex items-center gap-2.5 pl-1.5 pr-3.5 py-1 rounded-full bg-black/80 border border-[#00e5ff]/40 shadow-[0_0_15px_rgba(0,229,255,0.25)] text-xs text-white">
+            <div className="inline-flex items-center gap-2 pl-1 pr-3 py-0.5 rounded-full bg-black/80 border border-[#00e5ff]/40 shadow-[0_0_12px_rgba(0,229,255,0.2)] text-[11px] text-white">
               <img
                 src="/pwa-192x192.png"
                 alt="IA NEXUS"
-                className="w-5 h-5 rounded-full object-cover border border-[#00e5ff]/70 bg-black"
+                className="w-4 h-4 rounded-full object-cover border border-[#00e5ff]/70 bg-black"
               />
               <span className="font-semibold tracking-wide text-[#00e5ff]">IA NEXUS</span>
               <span className="text-slate-500">|</span>
               <span className="text-slate-300">100 Ferramentas · 16 Categorias</span>
             </div>
 
-            {/* Main Headline */}
-            <div className="space-y-3">
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-[1.1]">
+            {/* Main Headline (Compact) */}
+            <div className="space-y-1.5">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
                 Ecossistema Neural{' '}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#00e5ff] to-cyan-300 drop-shadow-[0_0_20px_rgba(0,229,255,0.35)]">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-[#00e5ff] to-cyan-300 drop-shadow-[0_0_16px_rgba(0,229,255,0.35)]">
                   Especializado
                 </span>
               </h1>
-              <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-light">
-                Produtividade, segurança digital e raciocínio de alta precisão. 
-                Navegue pelas 100 ferramentas estruturadas em 16 categorias de domínio com 
-                a assistência humana profissional da Nexus.
+              <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto lg:mx-0 leading-snug font-light">
+                100 ferramentas em 16 categorias com voz Nexus, scanner e segurança digital.
               </p>
             </div>
 
             {/* Quick Interactive Input Box with Nexus Voice Mic */}
-            <form onSubmit={handleSend} className="relative max-w-xl mx-auto lg:mx-0 space-y-2">
+            <form onSubmit={handleSend} className="relative max-w-xl mx-auto lg:mx-0 space-y-1.5">
               <div
-                className={`relative group flex items-center bg-[#070b10] border rounded-2xl p-1.5 transition-all duration-200 shadow-[0_4px_25px_rgba(0,0,0,0.8)] ${
+                className={`relative group flex items-center bg-[#070b10] border rounded-2xl p-1 transition-all duration-200 shadow-[0_4px_20px_rgba(0,0,0,0.8)] ${
                   isListening
                     ? 'border-rose-500 shadow-[0_0_25px_rgba(244,63,94,0.35)]'
                     : 'border-cyan-900/80 group-focus-within:border-[#00e5ff] focus-within:shadow-[0_0_25px_rgba(0,229,255,0.25)]'
                 }`}
               >
-                <div className="pl-2 shrink-0">
+                <div className="pl-1.5 shrink-0">
                   <img
                     src="/pwa-192x192.png"
                     alt="IA NEXUS"
-                    className="w-7 h-7 rounded-lg object-cover border border-[#00e5ff]/50 bg-black"
+                    className="w-6 h-6 rounded-lg object-cover border border-[#00e5ff]/50 bg-black"
                   />
                 </div>
                 <input
@@ -224,14 +221,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       : 'Digite ou fale no microfone para o Nexus responder...'
                   }
                   disabled={isSending}
-                  className="w-full bg-transparent border-0 px-3 py-2.5 text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:ring-0 disabled:opacity-50"
+                  className="w-full bg-transparent border-0 px-2.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-0 disabled:opacity-50"
                 />
                 {isMicSupported && (
                   <button
                     type="button"
                     onClick={handleHeroVoice}
                     disabled={isSending}
-                    className={`mr-1.5 w-10 h-10 rounded-xl flex items-center justify-center transition-all shrink-0 border ${
+                    className={`mr-1 w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 border ${
                       isListening
                         ? 'bg-rose-600 text-white border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.65)] animate-pulse'
                         : 'bg-cyan-950/70 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border-[#00e5ff]/50'
@@ -245,7 +242,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="submit"
                   disabled={!quickInput.trim() || isSending}
-                  className="px-4 py-2.5 bg-[#00e5ff] hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-600 text-black font-semibold rounded-xl text-xs sm:text-sm flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] disabled:shadow-none active:scale-95 shrink-0"
+                  className="px-3.5 py-2 bg-[#00e5ff] hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-600 text-black font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] disabled:shadow-none active:scale-95 shrink-0"
                 >
                   <span>{isSending ? 'Processando' : 'Perguntar'}</span>
                   <Send className="w-3.5 h-3.5" />
@@ -262,15 +259,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               )}
             </form>
 
-            {/* Prominent Download App CTA right above the fold */}
-            <PWAInstallButton variant="hero" />
-
-            {/* Quick Direct Triggers / Suggested Prompts — Rounded Robot Buttons */}
-            <div className="space-y-2.5">
+            {/* Quick Direct Triggers / Suggested Prompts — 2-Column Mobile Grid with Robot Avatars */}
+            <div className="space-y-3">
               <div className="text-[11px] uppercase tracking-wider text-slate-400 font-mono text-center lg:text-left">
                 Ações Rápidas em Destaque
               </div>
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-2xl mx-auto lg:mx-0">
                 {sampleQuickActions.map((action, i) => {
                   const Icon = action.icon;
                   return (
@@ -278,21 +272,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       key={i}
                       type="button"
                       onClick={action.action}
-                      className="group flex items-center gap-2.5 pl-1.5 pr-3.5 py-1.5 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/45 hover:border-[#00e5ff] rounded-full text-xs text-slate-100 hover:text-white shadow-[0_0_14px_rgba(0,229,255,0.12)] hover:shadow-[0_0_22px_rgba(0,229,255,0.35)] transition-all active:scale-95"
+                      className="group w-full min-w-0 flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/45 hover:border-[#00e5ff] rounded-2xl text-left text-xs text-slate-100 hover:text-white shadow-[0_0_14px_rgba(0,229,255,0.12)] hover:shadow-[0_0_22px_rgba(0,229,255,0.35)] transition-all active:scale-95 overflow-hidden"
                     >
-                      <div className="w-8 h-8 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
                         <img
                           src={action.robot}
                           alt={`Robô ${action.label}`}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                         />
                       </div>
-                      <div className="text-left leading-tight">
-                        <div className="font-bold text-white group-hover:text-[#00e5ff] transition-colors flex items-center gap-1">
-                          <Icon className="w-3 h-3 text-[#00e5ff] shrink-0" />
-                          <span>{action.label}</span>
+                      <div className="min-w-0 flex-1 leading-tight">
+                        <div className="font-bold text-[11px] sm:text-xs text-white group-hover:text-[#00e5ff] transition-colors flex items-start gap-1">
+                          <Icon className="w-3 h-3 text-[#00e5ff] shrink-0 mt-0.5" />
+                          <span className="leading-snug break-words">{action.label}</span>
                         </div>
-                        <div className="text-[10px] font-mono text-[#00e5ff]/80">
+                        <div className="text-[10px] font-mono text-[#00e5ff]/80 mt-0.5 truncate">
                           {action.badge}
                         </div>
                       </div>

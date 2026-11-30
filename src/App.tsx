@@ -31,7 +31,6 @@ import { HistoryView } from './components/HistoryView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { IconRenderer } from './components/IconRenderer';
 import { AILibrarySection } from './components/AILibrary/AILibrarySection';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AppSplashScreen } from './components/AppSplashScreen';
 import { AppUpdateToast } from './components/AppUpdateToast';
@@ -671,11 +670,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* Installable Mobile & Desktop App (PWA) Banner — auto-hides when installed */}
-            <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-              <PWAInstallButton variant="banner" />
-            </div>
-
             {/* 16 Categories Overview Strip */}
             <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-4">
               <div className="flex items-center justify-between">
@@ -1151,9 +1145,6 @@ export default function App() {
           </div>
         </div>
       </button>
-
-      {/* Always-visible Floating Download App Button (Bottom-Left) */}
-      <PWAInstallButton variant="floating" />
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
