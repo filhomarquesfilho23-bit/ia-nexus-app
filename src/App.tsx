@@ -571,7 +571,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-slate-100 flex flex-col font-sans pb-20 md:pb-8 selection:bg-cyan-500/30 selection:text-cyan-200 pt-safe">
+    <div className="min-h-screen w-full overflow-x-clip bg-black text-slate-100 flex flex-col font-sans pb-28 md:pb-10 selection:bg-cyan-500/30 selection:text-cyan-200 pt-safe">
       <AppSplashScreen />
       <AppUpdateToast />
       {/* Top Bar Header with Persistent Search */}
@@ -598,7 +598,7 @@ export default function App() {
       {/* Main Content Areas */}
       <main className="flex-1">
         {activeTab === 'home' && (
-          <div className="space-y-8 sm:space-y-12">
+          <div className="space-y-5 sm:space-y-9">
             {/* Hero Section with pure black, cyan neon accents and professional human photo */}
             <HeroSection
               onSendMessage={handleSendMessage}
@@ -612,34 +612,34 @@ export default function App() {
               onOpenSettings={() => setIsSettingsOpen(true)}
             />
 
-            {/* Universal Document, Object & QR Scanner Feature Banner */}
+            {/* Universal Document, Object & QR Scanner Feature Banner (Compact) */}
             <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#03070d] via-[#050b14] to-black border border-[#00e5ff]/60 p-5 sm:p-7 shadow-[0_0_35px_rgba(0,229,255,0.2)]">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                  <div className="space-y-2 max-w-2xl">
-                    <div className="flex items-center gap-2 text-[#00e5ff] text-xs font-semibold">
-                      <ScanLine className="w-4 h-4" />
-                      <span>Câmera ao Vivo · Leitura OCR · Reconhecimento Visual</span>
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#03070d] via-[#050b14] to-black border border-[#00e5ff]/55 p-3.5 sm:p-5 shadow-[0_0_24px_rgba(0,229,255,0.16)]">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="space-y-1 max-w-xl">
+                    <div className="flex items-center gap-1.5 text-[#00e5ff] text-[11px] font-semibold">
+                      <ScanLine className="w-3.5 h-3.5 shrink-0" />
+                      <span>Câmera ao Vivo · OCR · Visão IA</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                      Scanner Universal de Documentos, Objetos e Qualquer Coisa
+                    <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight">
+                      Scanner Universal de Documentos, Objetos e QR
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                      Digitalize contratos, comprovantes e anotações com extração de texto em português, identifique objetos, cores e produtos pela câmera ou foto e leia QR Codes instantaneamente.
+                    <p className="text-[11px] sm:text-xs text-slate-300 leading-snug">
+                      Extraia texto de documentos, identifique objetos pela câmera e leia QR Codes na hora.
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">
+                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={() => {
                         feedback.feedback('launch');
                         openUniversalScanner('document');
                       }}
-                      className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-black font-extrabold text-xs flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,229,255,0.4)] active:scale-95 transition-all"
+                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-black font-extrabold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_0_16px_rgba(0,229,255,0.35)] active:scale-95 transition-all min-w-0"
                     >
-                      <FileText className="w-4 h-4 shrink-0" />
-                      <span>Escanear Documento</span>
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Documentos</span>
                     </button>
 
                     <button
@@ -648,10 +648,10 @@ export default function App() {
                         feedback.feedback('launch');
                         openUniversalScanner('object');
                       }}
-                      className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 active:scale-95 transition-all min-w-0"
                     >
-                      <Box className="w-4 h-4 shrink-0" />
-                      <span>Escanear Objetos</span>
+                      <Box className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">Objetos</span>
                     </button>
 
                     <button
@@ -660,10 +660,10 @@ export default function App() {
                         feedback.feedback('launch');
                         openUniversalScanner('qr');
                       }}
-                      className="min-h-[46px] px-4 py-2.5 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-xs flex items-center justify-center gap-2 active:scale-95 transition-all"
+                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 active:scale-95 transition-all min-w-0"
                     >
-                      <QrCode className="w-4 h-4 shrink-0" />
-                      <span>Ler QR & Barras</span>
+                      <QrCode className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">QR Code</span>
                     </button>
                   </div>
                 </div>
@@ -764,7 +764,7 @@ export default function App() {
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>NOVA SEÇÃO OFICIAL</span>
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight flex flex-wrap items-center gap-2">
                       <span>Biblioteca de Inteligências Artificiais</span>
                       <span className="text-xs font-mono font-bold text-black bg-[#00e5ff] px-2 py-0.5 rounded-full shadow-[0_0_10px_rgba(0,229,255,0.5)]">
                         100 IAs
@@ -793,10 +793,10 @@ export default function App() {
 
             {/* Featured Tools Spotlight */}
             <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-4 pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-2">
-                    <Zap className="w-4 h-4 text-cyan-400" />
+              <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-xl font-bold text-white tracking-tight flex items-center gap-2">
+                    <Zap className="w-4 h-4 text-cyan-400 shrink-0" />
                     <span>Destaques de Alta Produtividade</span>
                   </h3>
                   <p className="text-xs text-slate-400">
@@ -809,7 +809,7 @@ export default function App() {
                     feedback.feedback('click');
                     setActiveTab('tools');
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-[#00e5ff]/10 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
+                  className="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-[#00e5ff]/10 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shrink-0"
                 >
                   <span>Ver 100 Ferramentas</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -1113,17 +1113,18 @@ export default function App() {
         />
       )}
 
-      {/* Floating Agente Tela Button (Always Accessible) */}
+      {/* Floating Agente Tela Button (Compact circular on mobile so it never hides buttons) */}
       <button
         type="button"
         onClick={() => {
           feedback.feedback('launch');
           openAgenteTela(telaErrorCount > 0 ? 'maintenance' : 'guide');
         }}
-        className="fixed bottom-20 md:bottom-6 right-4 z-40 group flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-black/95 hover:bg-[#051422] border-2 border-[#00e5ff] shadow-[0_0_28px_rgba(0,229,255,0.45)] hover:shadow-[0_0_38px_rgba(0,229,255,0.7)] transition-all duration-200 active:scale-95"
+        className="fixed bottom-[74px] md:bottom-6 right-3 md:right-4 z-40 group flex items-center gap-2 p-1 md:pl-1.5 md:pr-4 md:py-1.5 rounded-full bg-black/95 hover:bg-[#051422] border-2 border-[#00e5ff] shadow-[0_0_22px_rgba(0,229,255,0.45)] hover:shadow-[0_0_34px_rgba(0,229,255,0.7)] transition-all duration-200 active:scale-95"
         aria-label="Abrir Agente Tela — Guia do Aplicativo e Manutenção Diária"
+        title="Agente Tela — Ajuda & Manutenção"
       >
-        <div className="relative w-11 h-11 rounded-full overflow-hidden border border-[#00e5ff]/80 bg-black shrink-0">
+        <div className="relative w-10 h-10 md:w-11 md:h-11 rounded-full overflow-hidden border border-[#00e5ff]/80 bg-black shrink-0">
           <img
             src={agenteTelaAvatar}
             alt="Agente Tela"
@@ -1136,7 +1137,7 @@ export default function App() {
             </span>
           )}
         </div>
-        <div className="text-left leading-tight">
+        <div className="hidden md:block text-left leading-tight">
           <div className="text-xs font-black text-white group-hover:text-[#00e5ff] transition-colors">
             Agente Tela
           </div>

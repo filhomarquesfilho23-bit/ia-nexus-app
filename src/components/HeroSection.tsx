@@ -158,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#000000] border-b border-cyan-950/60 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pb-10">
+    <section className="relative overflow-x-clip bg-[#000000] border-b border-cyan-950/60 pt-3 pb-6 sm:pt-4 sm:pb-8 lg:pb-10">
       {/* Neon Cybernetic Background Accents */}
       <div className="absolute top-0 left-1/4 w-96 h-96 bg-[#00e5ff]/10 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[140px] pointer-events-none translate-x-1/3" />
@@ -171,7 +171,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="lg:col-span-7 space-y-3 sm:space-y-4 text-center lg:text-left">
             
             {/* Status Pill Badge */}
-            <div className="inline-flex items-center gap-2 pl-1 pr-3 py-0.5 rounded-full bg-black/80 border border-[#00e5ff]/40 shadow-[0_0_12px_rgba(0,229,255,0.2)] text-[11px] text-white">
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 pl-1 pr-3 py-0.5 max-w-full rounded-full bg-black/80 border border-[#00e5ff]/40 shadow-[0_0_12px_rgba(0,229,255,0.2)] text-[11px] text-white">
               <img
                 src="/pwa-192x192.png"
                 alt="IA NEXUS"
@@ -218,17 +218,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   placeholder={
                     isListening
                       ? 'Nexus ouvindo você falar...'
-                      : 'Digite ou fale no microfone para o Nexus responder...'
+                      : 'Digite ou fale no microfone...'
                   }
                   disabled={isSending}
-                  className="w-full bg-transparent border-0 px-2.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-0 disabled:opacity-50"
+                  className="flex-1 min-w-0 bg-transparent border-0 px-2 sm:px-2.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-0 disabled:opacity-50"
                 />
                 {isMicSupported && (
                   <button
                     type="button"
                     onClick={handleHeroVoice}
                     disabled={isSending}
-                    className={`mr-1 w-9 h-9 rounded-xl flex items-center justify-center transition-all shrink-0 border ${
+                    className={`mr-1 w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center transition-all shrink-0 border ${
                       isListening
                         ? 'bg-rose-600 text-white border-rose-400 shadow-[0_0_16px_rgba(244,63,94,0.65)] animate-pulse'
                         : 'bg-cyan-950/70 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border-[#00e5ff]/50'
@@ -242,9 +242,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="submit"
                   disabled={!quickInput.trim() || isSending}
-                  className="px-3.5 py-2 bg-[#00e5ff] hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-600 text-black font-semibold rounded-xl text-xs flex items-center gap-1.5 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] disabled:shadow-none active:scale-95 shrink-0"
+                  className="px-2.5 sm:px-3.5 py-2 bg-[#00e5ff] hover:bg-cyan-300 disabled:bg-slate-800 disabled:text-slate-600 text-black font-semibold rounded-xl text-xs flex items-center gap-1 sm:gap-1.5 transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] disabled:shadow-none active:scale-95 shrink-0"
                 >
-                  <span>{isSending ? 'Processando' : 'Perguntar'}</span>
+                  <span>{isSending ? '...' : 'Perguntar'}</span>
                   <Send className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -296,29 +296,29 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
             </div>
 
-            {/* Metric Strip Highlights — Rounded Robot Action Cards */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-3 max-w-lg mx-auto lg:mx-0 text-left border-t border-slate-900">
+            {/* Metric Strip Highlights — Mobile-Sized Rounded Robot Action Cards */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2 max-w-lg mx-auto lg:mx-0 text-left border-t border-slate-900">
               <button
                 type="button"
                 onClick={() => {
                   feedback.feedback('launch');
                   onExploreTools();
                 }}
-                className="group p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-2"
+                className="group p-2 sm:p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-2xl sm:rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-1.5 min-w-0"
               >
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
+                <div className="flex items-center justify-between gap-1">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
                     <img
                       src={CATEGORY_ROBOT_AVATARS[1]}
                       alt="Robô 100 Ferramentas"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
-                  <div className="text-lg sm:text-2xl font-black font-mono text-[#00e5ff]">100</div>
+                  <div className="text-base sm:text-2xl font-black font-mono text-[#00e5ff]">100</div>
                 </div>
-                <div>
-                  <div className="text-[11px] text-white font-semibold leading-tight">Ferramentas Ativas</div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#00e5ff]">
+                <div className="min-w-0">
+                  <div className="text-[10px] sm:text-[11px] text-white font-semibold leading-tight truncate">Ferramentas</div>
+                  <div className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#00e5ff]">
                     <span>Abrir</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -331,21 +331,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   feedback.feedback('click');
                   onExploreTools();
                 }}
-                className="group p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-2"
+                className="group p-2 sm:p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-2xl sm:rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-1.5 min-w-0"
               >
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
+                <div className="flex items-center justify-between gap-1">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
                     <img
                       src={CATEGORY_ROBOT_AVATARS[2]}
                       alt="Robô 16 Categorias"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
-                  <div className="text-lg sm:text-2xl font-black font-mono text-white group-hover:text-[#00e5ff] transition-colors">16</div>
+                  <div className="text-base sm:text-2xl font-black font-mono text-white group-hover:text-[#00e5ff] transition-colors">16</div>
                 </div>
-                <div>
-                  <div className="text-[11px] text-white font-semibold leading-tight">Categorias</div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#00e5ff]">
+                <div className="min-w-0">
+                  <div className="text-[10px] sm:text-[11px] text-white font-semibold leading-tight truncate">Categorias</div>
+                  <div className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#00e5ff]">
                     <span>Explorar</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -362,21 +362,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     onExploreTools();
                   }
                 }}
-                className="group p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-2"
+                className="group p-2 sm:p-3 bg-[#06101a] hover:bg-[#0a1d2e] border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-2xl sm:rounded-3xl text-left transition-all active:scale-95 shadow-[0_0_14px_rgba(0,229,255,0.1)] hover:shadow-[0_0_22px_rgba(0,229,255,0.32)] flex flex-col justify-between gap-1.5 min-w-0"
               >
-                <div className="flex items-center justify-between gap-1.5">
-                  <div className="w-9 h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
+                <div className="flex items-center justify-between gap-1">
+                  <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-[#00e5ff]/75 bg-black shrink-0">
                     <img
                       src={CATEGORY_ROBOT_AVATARS[4]}
                       alt="Robô AI Antivírus"
                       className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
                     />
                   </div>
-                  <div className="text-lg sm:text-2xl font-black font-mono text-[#00e5ff]">#079</div>
+                  <div className="text-sm sm:text-2xl font-black font-mono text-[#00e5ff]">#079</div>
                 </div>
-                <div>
-                  <div className="text-[11px] text-white font-semibold leading-tight">AI Antivírus</div>
-                  <div className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#00e5ff]">
+                <div className="min-w-0">
+                  <div className="text-[10px] sm:text-[11px] text-white font-semibold leading-tight truncate">AI Antivírus</div>
+                  <div className="mt-0.5 inline-flex items-center gap-0.5 text-[10px] font-bold text-[#00e5ff]">
                     <span>Escanear</span>
                     <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                   </div>
@@ -393,20 +393,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {/* Outer Cyber Glow Frame */}
               <div className="absolute -inset-1 bg-gradient-to-b from-[#00e5ff] via-cyan-600/40 to-transparent rounded-3xl blur-lg opacity-40 group-hover:opacity-75 transition duration-500" />
               
-              <div className="relative rounded-3xl overflow-hidden bg-[#03070d] border border-[#00e5ff]/30 shadow-[0_0_35px_rgba(0,229,255,0.2)]">
-                {/* Real Human Professional Photography */}
-                <div className="relative aspect-square overflow-hidden bg-slate-950">
+              <div className="relative rounded-3xl overflow-hidden bg-[#03070d] border border-[#00e5ff]/35 shadow-[0_0_30px_rgba(0,229,255,0.2)]">
+                {/* Real Human Professional Photography — Clean framing without overlapping buttons */}
+                <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-950">
                   <img
                     src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
                     alt="Nexus - Assistente Virtual Profissional"
-                    className="w-full h-full object-cover object-top scale-105 hover:scale-100 transition-transform duration-700"
+                    className="w-full h-full object-cover object-top transition-transform duration-700"
                     loading="eager"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-90" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#03070d] via-transparent to-transparent opacity-90" />
                 </div>
 
-                {/* Overlay Card: Human Professional Identity & Status */}
-                <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 bg-gradient-to-t from-black via-black/95 to-transparent space-y-3">
+                {/* Card Body in normal document flow so every button is 100% visible on mobile */}
+                <div className="p-3.5 sm:p-4 bg-[#03070d] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-1.5">

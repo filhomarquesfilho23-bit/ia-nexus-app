@@ -25,94 +25,100 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       <div className="grid grid-cols-6 items-center h-16 max-w-lg mx-auto">
         {/* Início */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('click');
             setActiveTab('home');
           }}
-          className={`min-h-[48px] flex flex-col items-center justify-center transition-colors active:scale-95 ${
+          className={`w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center transition-colors active:scale-95 ${
             activeTab === 'home' ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Home className="w-4 h-4" />
-          <span className="text-[9px] tracking-tight mt-1">Início</span>
+          <Home className="w-4 h-4 shrink-0" />
+          <span className="text-[9px] tracking-tight mt-1 truncate max-w-full">Início</span>
         </button>
 
         {/* 100 Ferramentas */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('click');
             setActiveTab('tools');
           }}
-          className={`min-h-[48px] flex flex-col items-center justify-center transition-colors active:scale-95 ${
+          className={`w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center transition-colors active:scale-95 ${
             activeTab === 'tools' ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <Grid className="w-4 h-4" />
-          <span className="text-[9px] tracking-tight mt-1">Catálogo</span>
+          <Grid className="w-4 h-4 shrink-0" />
+          <span className="text-[9px] tracking-tight mt-1 truncate max-w-full">Catálogo</span>
         </button>
 
         {/* Biblioteca */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('click');
             setActiveTab('library');
           }}
-          className={`min-h-[48px] flex flex-col items-center justify-center transition-colors active:scale-95 ${
+          className={`w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center transition-colors active:scale-95 ${
             activeTab === 'library' ? 'text-[#00e5ff] font-bold' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <BookOpen className="w-4 h-4 text-[#00e5ff]" />
-          <span className="text-[9px] tracking-tight mt-1 text-[#00e5ff]">Biblio</span>
+          <BookOpen className="w-4 h-4 text-[#00e5ff] shrink-0" />
+          <span className="text-[9px] tracking-tight mt-1 text-[#00e5ff] truncate max-w-full">Biblio</span>
         </button>
 
         {/* Chat Nexus (Central highlight) */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('launch');
             onOpenChat();
           }}
-          className="min-h-[48px] min-w-[48px] flex flex-col items-center justify-center -mt-2 group active:scale-95 transition-transform"
+          className="w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center -mt-1.5 group active:scale-95 transition-transform"
           aria-label="Abrir Chat com Nexus"
         >
-          <div className="w-10 h-10 rounded-full bg-cyan-400 text-black flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.6)]">
-            <Bot className="w-5 h-5 text-black" />
+          <div className="w-9 h-9 rounded-full bg-cyan-400 text-black flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.6)] shrink-0">
+            <Bot className="w-4 h-4 text-black" />
           </div>
-          <span className="text-[10px] font-bold text-cyan-400 mt-0.5">Nexus</span>
+          <span className="text-[9px] font-bold text-cyan-400 mt-0.5 truncate max-w-full">Nexus</span>
         </button>
 
         {/* Favoritos */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('click');
             setActiveTab('favorites');
           }}
-          className={`min-h-[48px] min-w-[48px] flex flex-col items-center justify-center relative transition-colors active:scale-95 ${
+          className={`w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center relative transition-colors active:scale-95 ${
             activeTab === 'favorites' ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
           <div className="relative">
-            <Heart className={`w-5 h-5 ${activeTab === 'favorites' ? 'fill-cyan-400' : ''}`} />
+            <Heart className={`w-4 h-4 shrink-0 ${activeTab === 'favorites' ? 'fill-cyan-400' : ''}`} />
             {favoritesCount > 0 && (
-              <span className="absolute -top-1 -right-2.5 w-4 h-4 bg-rose-500 text-white rounded-full text-[9px] font-mono flex items-center justify-center font-bold">
+              <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-0.5 bg-rose-500 text-white rounded-full text-[8px] font-mono flex items-center justify-center font-bold">
                 {favoritesCount}
               </span>
             )}
           </div>
-          <span className="text-[10px] tracking-tight mt-1">Favoritos</span>
+          <span className="text-[9px] tracking-tight mt-1 truncate max-w-full">Favoritos</span>
         </button>
 
         {/* Histórico */}
         <button
+          type="button"
           onClick={() => {
             feedback.feedback('click');
             setActiveTab('history');
           }}
-          className={`min-h-[48px] min-w-[48px] flex flex-col items-center justify-center transition-colors active:scale-95 ${
+          className={`w-full min-w-0 min-h-[48px] px-0.5 flex flex-col items-center justify-center transition-colors active:scale-95 ${
             activeTab === 'history' ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-slate-200'
           }`}
         >
-          <History className="w-5 h-5" />
-          <span className="text-[10px] tracking-tight mt-1">Histórico</span>
+          <History className="w-4 h-4 shrink-0" />
+          <span className="text-[9px] tracking-tight mt-1 truncate max-w-full">Histórico</span>
         </button>
       </div>
     </nav>

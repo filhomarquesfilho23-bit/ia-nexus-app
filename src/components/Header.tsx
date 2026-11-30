@@ -146,13 +146,13 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 bg-black/95 backdrop-blur-md border-b border-cyan-950/80 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 transition-colors">
       <div className="max-w-7xl mx-auto">
-        <div className="flex items-center justify-between gap-3 sm:gap-6">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Zone 1: Brand wordmark */}
           <button
             onClick={() => handleNav('home')}
-            className="flex items-center gap-2 text-left group shrink-0 focus:outline-none"
+            className="flex items-center gap-1.5 sm:gap-2 text-left group shrink-0 focus:outline-none"
           >
-            <div className="w-9 h-9 rounded-xl overflow-hidden bg-black border border-[#00e5ff]/60 flex items-center justify-center group-hover:border-[#00e5ff] group-hover:shadow-[0_0_16px_rgba(0,229,255,0.55)] transition-all shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl overflow-hidden bg-black border border-[#00e5ff]/60 flex items-center justify-center group-hover:border-[#00e5ff] group-hover:shadow-[0_0_16px_rgba(0,229,255,0.55)] transition-all shrink-0">
               <img
                 src="/pwa-192x192.png"
                 alt="Logo IA NEXUS"
@@ -160,7 +160,7 @@ export const Header: React.FC<HeaderProps> = ({
               />
             </div>
             <div>
-              <span className="text-sm sm:text-base lg:text-lg font-bold tracking-wider text-white flex items-center gap-1">
+              <span className="text-xs sm:text-base lg:text-lg font-bold tracking-wider text-white flex items-center gap-1 whitespace-nowrap">
                 IA <span className="text-cyan-400 font-extrabold neon-text-glow">NEXUS</span>
               </span>
             </div>
@@ -322,15 +322,15 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           </nav>
 
-          {/* Zone 4: Actions (Guia Rápido, Settings, Sound/Haptic Toggle + Chat CTA) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Zone 4: Actions (Compact on Mobile so zero buttons clip off-screen) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {onOpenQuickGuide && (
               <button
                 onClick={() => {
                   feedback.feedback('click');
                   onOpenQuickGuide();
                 }}
-                className="p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors flex items-center gap-1.5"
+                className="hidden sm:flex p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors items-center gap-1.5"
                 title="Abrir Guia Rápido do Aplicativo"
                 aria-label="Abrir Guia Rápido"
               >
@@ -339,13 +339,15 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Cloud Sync Status Indicator (Cloud icon with synced, syncing, and error states) */}
-            <SyncStatusIndicator
-              onOpenSettings={onOpenSettings}
-              onManualSync={onManualSync}
-              favoritesCount={favoritesCount}
-              historyCount={historyCount}
-            />
+            {/* Cloud Sync Status Indicator (hidden on tiny phones to prevent right-edge overflow) */}
+            <div className="hidden sm:block">
+              <SyncStatusIndicator
+                onOpenSettings={onOpenSettings}
+                onManualSync={onManualSync}
+                favoritesCount={favoritesCount}
+                historyCount={historyCount}
+              />
+            </div>
 
             {/* User Profile Avatar (if logged in) */}
             {user && (
@@ -355,7 +357,7 @@ export const Header: React.FC<HeaderProps> = ({
                   feedback.feedback('click');
                   onOpenSettings();
                 }}
-                className="p-1 rounded-lg bg-slate-950 hover:bg-slate-900 border border-cyan-900/60 hover:border-cyan-400 transition-all flex items-center gap-1.5"
+                className="hidden sm:flex p-1 rounded-lg bg-slate-950 hover:bg-slate-900 border border-cyan-900/60 hover:border-cyan-400 transition-all items-center gap-1.5"
                 title={`Conta: ${user.displayName || user.email}. Clique para abrir configurações.`}
                 aria-label="Perfil do usuário"
               >
@@ -381,7 +383,7 @@ export const Header: React.FC<HeaderProps> = ({
                 feedback.feedback('click');
                 onOpenSettings();
               }}
-              className="p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors flex items-center gap-1.5"
+              className="p-1.5 sm:p-2 rounded-lg bg-slate-950 hover:bg-slate-900 border border-slate-800 text-slate-400 hover:text-cyan-400 transition-colors flex items-center gap-1.5"
               title={`Configurações da Assistente (Tom: ${currentTone})`}
               aria-label="Abrir configurações de tom de voz"
             >
@@ -393,7 +395,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={toggleSound}
-              className={`p-2 rounded-lg border transition-all ${
+              className={`p-1.5 sm:p-2 rounded-lg border transition-all ${
                 soundOn
                   ? 'bg-slate-900 border-cyan-500/40 text-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.2)]'
                   : 'bg-slate-950 border-slate-800 text-slate-500 hover:text-slate-300'
@@ -411,7 +413,7 @@ export const Header: React.FC<HeaderProps> = ({
                   feedback.feedback('launch');
                   onOpenUniversalScanner();
                 }}
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-xs font-bold text-[#00e5ff] bg-[#050b14] hover:bg-[#00e5ff] hover:text-black border border-[#00e5ff]/60 rounded-lg shadow-[0_0_12px_rgba(0,229,255,0.22)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-[#00e5ff] bg-[#050b14] hover:bg-[#00e5ff] hover:text-black border border-[#00e5ff]/60 rounded-lg shadow-[0_0_12px_rgba(0,229,255,0.22)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 title="Abrir Scanner de Documentos, Objetos e QR Code"
                 aria-label="Abrir Scanner de Documentos e Objetos"
               >
@@ -427,7 +429,7 @@ export const Header: React.FC<HeaderProps> = ({
                   feedback.feedback('launch');
                   onOpenAgenteTela();
                 }}
-                className="flex items-center gap-1.5 pl-1 pr-2.5 py-1 text-xs font-bold text-[#00e5ff] bg-[#050b14] hover:bg-[#00e5ff] hover:text-black border border-[#00e5ff]/60 rounded-full shadow-[0_0_12px_rgba(0,229,255,0.25)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                className="flex items-center gap-1.5 p-1 sm:pl-1 sm:pr-2.5 text-xs font-bold text-[#00e5ff] bg-[#050b14] hover:bg-[#00e5ff] hover:text-black border border-[#00e5ff]/60 rounded-full shadow-[0_0_12px_rgba(0,229,255,0.25)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 title="Abrir Agente Tela — Ensina usar o app e faz manutenção diária"
                 aria-label="Abrir Agente Tela"
               >
@@ -445,9 +447,9 @@ export const Header: React.FC<HeaderProps> = ({
                 feedback.feedback('launch');
                 onOpenChat();
               }}
-              className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-black bg-cyan-400 hover:bg-cyan-300 rounded-lg shadow-[0_0_16px_rgba(6,182,212,0.4)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-black bg-cyan-400 hover:bg-cyan-300 rounded-lg shadow-[0_0_16px_rgba(6,182,212,0.4)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
-              <Bot className="w-4 h-4 text-black" />
+              <Bot className="w-4 h-4 text-black shrink-0" />
               <span className="hidden sm:inline">Falar com Nexus</span>
               <span className="sm:hidden">Nexus</span>
             </button>
