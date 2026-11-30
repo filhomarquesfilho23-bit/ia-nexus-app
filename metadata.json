@@ -1,0 +1,6 @@
+{
+  "name": "NEXUS AI 100",
+  "description": "Plataforma avançada reunindo 100 ferramentas de inteligência artificial, assistente virtual inteligente e suporte mobile para Android.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

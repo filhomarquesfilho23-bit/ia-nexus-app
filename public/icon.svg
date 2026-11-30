@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#000000" />
+  <polygon
+    points="256,64 422,160 422,352 256,448 90,352 90,160"
+    fill="none"
+    stroke="#00e5ff"
+    stroke-width="14"
+    stroke-linejoin="round"
+    filter="url(#glow)"
+  />
+  <polygon
+    points="256,96 394,176 394,336 256,416 118,336 118,176"
+    fill="none"
+    stroke="#00e5ff"
+    stroke-width="5"
+    stroke-opacity="0.55"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M178 336 V176 L334 336 V176"
+    fill="none"
+    stroke="#00e5ff"
+    stroke-width="26"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#glow)"
+  />
+  <circle cx="178" cy="176" r="14" fill="#00e5ff" />
+  <circle cx="178" cy="336" r="14" fill="#00e5ff" />
+  <circle cx="334" cy="176" r="14" fill="#00e5ff" />
+  <circle cx="334" cy="336" r="14" fill="#00e5ff" />
+  <circle cx="256" cy="256" r="10" fill="#ffffff" />
+</svg>

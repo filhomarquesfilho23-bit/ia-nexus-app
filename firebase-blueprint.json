@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "UserSync": {
+      "title": "UserSync",
+      "description": "User profile settings, favorites, and execution history synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The UID of the authenticated user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The display name of the user."
+        },
+        "favorites": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of favorite tool IDs."
+        },
+        "toolHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "toolId": { "type": "string" },
+              "toolName": { "type": "string" },
+              "category": { "type": "string" },
+              "prompt": { "type": "string" },
+              "result": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "createdAt": { "type": "number" },
+              "dateStr": { "type": "string" }
+            }
+          },
+          "description": "History of tool executions."
+        },
+        "assistantTone": {
+          "type": "string",
+          "description": "Preferred assistant tone of voice."
+        },
+        "speechRate": {
+          "type": "number",
+          "description": "Preferred speech synthesis rate."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of the last synchronization."
+        }
+      },
+      "required": ["userId", "favorites", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/sync/data": {
+      "schema": "UserSync",
+      "description": "User specific synchronization document."
+    }
+  }
+}
