@@ -311,7 +311,7 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
           <div className="flex items-center gap-3">
             <div className="relative">
               <img
-                src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
+                src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
                 alt="Nexus Avatar"
                 className="w-10 h-10 rounded-full object-cover border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.5)]"
                 referrerPolicy="no-referrer"
@@ -470,7 +470,7 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
                 {msg.role === 'assistant' && (
                   <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-cyan-500/40">
                     <img
-                      src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
+                      src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
                       alt="Nexus"
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
@@ -539,7 +539,7 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
             <div className="flex gap-3 justify-start items-center animate-pulse">
               <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 border border-[#00e5ff] shadow-[0_0_14px_rgba(0,229,255,0.6)]">
                 <img
-                  src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
+                  src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
                   alt="NEXUS"
                   className="w-full h-full object-cover"
                   referrerPolicy="no-referrer"

@@ -65,9 +65,9 @@ export const AssistantHero: React.FC<AssistantHeroProps> = ({
               <div className="relative rounded-2xl p-1 bg-gradient-to-b from-cyan-500/40 via-cyan-900/20 to-black/80 shadow-[0_0_35px_rgba(6,182,212,0.25)]">
                 <div className="relative rounded-xl overflow-hidden bg-slate-950">
                   <img
-                    src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
-                    alt="Nexus - Assistente Virtual Humana Inteligente"
-                    className="w-full h-80 sm:h-96 object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
+                    src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
+                    alt="Projeto IA NEXUS"
+                    className="w-full h-44 sm:h-56 object-cover object-center group-hover:scale-[1.02] transition-transform duration-500"
                     referrerPolicy="no-referrer"
                   />
 

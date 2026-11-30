@@ -386,37 +386,38 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           </div>
 
-          {/* Right Column: Professional Human Assistant Image in Modern Tech Environment (NO ROBOTS) */}
+          {/* Right Column: Compact IA NEXUS Project Showcase Card */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="relative w-full max-w-sm sm:max-w-md">
+            <div className="relative w-full max-w-xs sm:max-w-sm">
               
               {/* Outer Cyber Glow Frame */}
-              <div className="absolute -inset-1 bg-gradient-to-b from-[#00e5ff] via-cyan-600/40 to-transparent rounded-3xl blur-lg opacity-40 group-hover:opacity-75 transition duration-500" />
+              <div className="absolute -inset-0.5 bg-gradient-to-b from-[#00e5ff] via-cyan-600/35 to-transparent rounded-2xl blur-md opacity-35 transition duration-500" />
               
-              <div className="relative rounded-3xl overflow-hidden bg-[#03070d] border border-[#00e5ff]/35 shadow-[0_0_30px_rgba(0,229,255,0.2)]">
-                {/* Real Human Professional Photography — Clean framing without overlapping buttons */}
-                <div className="relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-slate-950">
+              <div className="relative rounded-2xl overflow-hidden bg-[#03070d] border border-[#00e5ff]/40 shadow-[0_0_24px_rgba(0,229,255,0.18)]">
+                {/* IA NEXUS Project Visual — Compact height */}
+                <div className="relative h-32 sm:h-40 w-full overflow-hidden bg-black">
                   <img
-                    src="/src/assets/images/nexus_virtual_assistant_1793917816972.jpg"
-                    alt="Nexus - Assistente Virtual Profissional"
-                    className="w-full h-full object-cover object-top transition-transform duration-700"
+                    src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
+                    alt="Projeto IA NEXUS — Ecossistema Neural"
+                    className="w-full h-full object-cover object-center transition-transform duration-700"
+                    referrerPolicy="no-referrer"
                     loading="eager"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#03070d] via-transparent to-transparent opacity-90" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#03070d] via-transparent to-transparent opacity-85" />
                 </div>
 
-                {/* Card Body in normal document flow so every button is 100% visible on mobile */}
-                <div className="p-3.5 sm:p-4 bg-[#03070d] space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <div>
+                {/* Compact Card Body in normal document flow */}
+                <div className="p-3 bg-[#03070d] space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-ping" />
-                        <span className="text-xs font-mono text-[#00e5ff] font-bold uppercase tracking-wider">
-                          Nexus Online
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00e5ff] animate-ping" />
+                        <span className="text-[10px] font-mono text-[#00e5ff] font-bold uppercase tracking-wider">
+                          IA NEXUS Online
                         </span>
                       </div>
-                      <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                        Especialista em IA Aplicada
+                      <h3 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
+                        Central Inteligente IA NEXUS
                       </h3>
                     </div>
 
@@ -424,36 +425,36 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       <button
                         type="button"
                         onClick={onOpenSettings}
-                        className="p-2 rounded-xl bg-slate-900/80 hover:bg-[#00e5ff]/10 border border-slate-800 hover:border-[#00e5ff]/50 text-slate-300 hover:text-[#00e5ff] transition-colors"
+                        className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-[#00e5ff]/10 border border-slate-800 hover:border-[#00e5ff]/50 text-slate-300 hover:text-[#00e5ff] transition-colors shrink-0"
                         title="Ajustar Tom e Preferências"
                       >
-                        <Sliders className="w-4 h-4" />
+                        <Sliders className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>
 
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-800/80 text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80 text-slate-400">
                     <span className="flex items-center gap-1">
                       <span className="text-[#00e5ff]">Tom:</span> {currentTone}
                     </span>
-                    <span className="font-mono text-[11px] text-cyan-400/80">
+                    <span className="font-mono text-[10px] text-cyan-400/80">
                       NEXUS IA Gratuita
                     </span>
                   </div>
 
-                  {/* Direct button to explore tools */}
-                  <div className="pt-1 space-y-2">
-                    <div className="flex gap-2">
+                  {/* Direct compact buttons */}
+                  <div className="pt-0.5 space-y-1.5">
+                    <div className="flex gap-1.5">
                       <button
                         type="button"
                         onClick={() => {
                           feedback.feedback('click');
                           onExploreTools();
                         }}
-                        className="flex-1 py-2 px-3 bg-[#00e5ff]/10 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-[0_0_15px_rgba(0,229,255,0.2)]"
+                        className="flex-1 py-1.5 px-2.5 bg-[#00e5ff]/10 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 hover:border-[#00e5ff] rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition-all shadow-[0_0_12px_rgba(0,229,255,0.18)]"
                       >
                         <span>Ver Catálogo (100)</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <ArrowRight className="w-3 h-3" />
                       </button>
 
                       {onOpenSecurityScanner && (
@@ -463,7 +464,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                             feedback.feedback('click');
                             onOpenSecurityScanner();
                           }}
-                          className="py-2 px-3 bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-cyan-900 hover:border-cyan-500 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-all"
+                          className="py-1.5 px-2.5 bg-slate-900 hover:bg-slate-800 text-cyan-400 border border-cyan-900 hover:border-cyan-500 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition-all"
                           title="Abrir Scanner Preditivo de Links"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
@@ -473,8 +474,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     </div>
 
                     {(onOpenSiteBuilder || onOpenGameBuilder || onOpenUniversalScanner) && (
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-2 gap-2">
+                      <div className="space-y-1.5">
+                        <div className="grid grid-cols-2 gap-1.5">
                           {onOpenSiteBuilder && (
                             <button
                               type="button"
@@ -482,9 +483,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                                 feedback.feedback('launch');
                                 onOpenSiteBuilder();
                               }}
-                              className="py-2 px-2.5 bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-[0_0_12px_rgba(0,229,255,0.2)]"
+                              className="py-1.5 px-2 bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all shadow-[0_0_10px_rgba(0,229,255,0.16)]"
                             >
-                              <Globe className="w-3.5 h-3.5 shrink-0" />
+                              <Globe className="w-3 h-3 shrink-0" />
                               <span className="truncate">Criador de Sites</span>
                             </button>
                           )}
@@ -495,9 +496,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                                 feedback.feedback('launch');
                                 onOpenGameBuilder();
                               }}
-                              className="py-2 px-2.5 bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all shadow-[0_0_12px_rgba(0,229,255,0.2)]"
+                              className="py-1.5 px-2 bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all shadow-[0_0_10px_rgba(0,229,255,0.16)]"
                             >
-                              <Gamepad2 className="w-3.5 h-3.5 shrink-0" />
+                              <Gamepad2 className="w-3 h-3 shrink-0" />
                               <span className="truncate">Criador de Jogos</span>
                             </button>
                           )}
@@ -510,9 +511,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                               feedback.feedback('launch');
                               onOpenUniversalScanner('document');
                             }}
-                            className="w-full py-2.5 px-3 bg-[#00e5ff] hover:bg-cyan-300 text-black font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 transition-all shadow-[0_0_18px_rgba(0,229,255,0.4)] active:scale-95"
+                            className="w-full py-2 px-3 bg-[#00e5ff] hover:bg-cyan-300 text-black font-extrabold rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition-all shadow-[0_0_14px_rgba(0,229,255,0.35)] active:scale-95"
                           >
-                            <ScanLine className="w-4 h-4 shrink-0" />
+                            <ScanLine className="w-3.5 h-3.5 shrink-0" />
                             <span>Escanear Documentos e Objetos</span>
                           </button>
                         )}
