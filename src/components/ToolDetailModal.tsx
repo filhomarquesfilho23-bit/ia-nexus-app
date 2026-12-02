@@ -24,6 +24,7 @@ import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { speakAsNexus, stopNexusSpeech, isSpeechSynthesisSupported } from '../utils/nexusVoice';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface ToolDetailModalProps {
   tool: AITool | null;
@@ -189,9 +190,12 @@ export const ToolDetailModal: React.FC<ToolDetailModalProps> = ({
 
   const copyToClipboard = (text: string) => {
     feedback.feedback('click');
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyTextSafely(text).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   const downloadResult = () => {
@@ -667,9 +671,12 @@ export const ToolDetailModal: React.FC<ToolDetailModalProps> = ({
                   <span className="text-xs text-slate-400 font-medium">Exemplo de Requisição cURL:</span>
                   <button
                     onClick={() => {
-                      navigator.clipboard.writeText(apiCurlSample);
-                      setCopiedApi(true);
-                      setTimeout(() => setCopiedApi(false), 2000);
+                      void copyTextSafely(apiCurlSample).then((ok) => {
+                        if (ok) {
+                          setCopiedApi(true);
+                          setTimeout(() => setCopiedApi(false), 2000);
+                        }
+                      });
                     }}
                     className="text-xs text-cyan-400 hover:text-cyan-300 flex items-center gap-1 font-mono"
                   >

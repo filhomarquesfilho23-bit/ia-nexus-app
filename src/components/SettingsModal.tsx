@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AssistantTone } from '../types';
 import { feedback } from '../utils/feedback';
 import { useAuth } from '../context/AuthContext';
@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   User as UserIcon,
 } from 'lucide-react';
+import nexusSettingsRobotImg from '../assets/images/nexus_settings_robot_1796157947841.jpg';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -113,6 +114,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setSelectedTone(currentTone);
+      setSelectedRate(speechRate);
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+    return () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [isOpen, currentTone, speechRate]);
+
   if (!isOpen) return null;
 
   const handleGoogleLogin = async () => {
@@ -201,10 +217,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto">
-      <div className="relative w-full max-w-2xl bg-slate-950 border border-cyan-900/60 rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.25)] overflow-hidden flex flex-col max-h-[90vh] my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#01040c]/55 backdrop-blur-[2px] overflow-y-auto">
+      <div className="relative w-full max-w-2xl bg-[#01040b]/92 border border-cyan-500/40 rounded-2xl shadow-[0_0_50px_rgba(6,182,212,0.3)] overflow-hidden flex flex-col max-h-[90vh] my-auto">
+        {/* Robô futurista de corpo inteiro do início até embaixo atrás das configurações */}
+        <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#000208]">
+          <img
+            src={nexusSettingsRobotImg}
+            alt="Robô IA NEXUS de corpo inteiro"
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-contain object-center opacity-75 select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#010510]/60 via-[#020816]/48 to-[#010510]/72" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-cyan-950/80 bg-black/50 shrink-0">
+        <div className="relative z-10 flex items-center justify-between p-4 sm:p-5 border-b border-cyan-950/70 bg-black/40 backdrop-blur-[2px] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-cyan-950/80 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
               <Sliders className="w-5 h-5" />
@@ -216,7 +243,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   Personalização
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-300">
                 Ajuste o tom de voz da Nexus e a síntese auditiva no Android
               </p>
             </div>
@@ -227,7 +254,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               feedback.feedback('click');
               onClose();
             }}
-            className="p-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-white transition-colors"
+            className="p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white transition-colors"
             aria-label="Fechar configurações"
           >
             <X className="w-4 h-4" />
@@ -235,7 +262,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Content body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+        <div className="relative z-10 p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
           {/* Tone Selector Section */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -584,7 +611,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer actions */}
-        <div className="p-4 sm:p-5 border-t border-slate-900 bg-black/70 flex items-center justify-between shrink-0">
+        <div className="relative z-10 p-4 sm:p-5 border-t border-cyan-950/70 bg-black/50 backdrop-blur-[2px] flex items-center justify-between shrink-0">
           <div className="text-xs text-slate-400">
             {saveToast && (
               <span className="text-cyan-400 font-semibold flex items-center gap-1.5 animate-fadeIn">

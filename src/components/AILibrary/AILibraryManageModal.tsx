@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LibraryAITool, LIBRARY_CATEGORIES, LibraryCategory, LibraryPricingType } from '../../data/aiLibraryData';
 import { X, Save, Plus, AlertCircle, Sparkles, Globe, CreditCard, Image as ImageIcon } from 'lucide-react';
 import { feedback } from '../../utils/feedback';
@@ -20,6 +20,9 @@ export const AILibraryManageModal: React.FC<AILibraryManageModalProps> = ({
 }) => {
   const isEditing = !!toolToEdit;
 
+  const DEFAULT_IMAGE_URL =
+    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80';
+
   const [name, setName] = useState(toolToEdit?.name || '');
   const [category, setCategory] = useState<string>(toolToEdit?.category || LIBRARY_CATEGORIES[0]);
   const [tagline, setTagline] = useState(toolToEdit?.tagline || '');
@@ -29,12 +32,34 @@ export const AILibraryManageModal: React.FC<AILibraryManageModalProps> = ({
   const [pricingDetails, setPricingDetails] = useState(toolToEdit?.pricingDetails || '');
   const [accessUrl, setAccessUrl] = useState(toolToEdit?.accessUrl || 'https://');
   const [pricingUrl, setPricingUrl] = useState(toolToEdit?.pricingUrl || 'https://');
-  const [imageUrl, setImageUrl] = useState(
-    toolToEdit?.imageUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80'
-  );
+  const [imageUrl, setImageUrl] = useState(toolToEdit?.imageUrl || DEFAULT_IMAGE_URL);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setName(toolToEdit?.name || '');
+    setCategory(toolToEdit?.category || LIBRARY_CATEGORIES[0]);
+    setTagline(toolToEdit?.tagline || '');
+    setDescription(toolToEdit?.description || '');
+    setFeaturesText(toolToEdit?.features?.join('\n') || '');
+    setPricingType(toolToEdit?.pricingType || 'freemium');
+    setPricingDetails(toolToEdit?.pricingDetails || '');
+    setAccessUrl(toolToEdit?.accessUrl || 'https://');
+    setPricingUrl(toolToEdit?.pricingUrl || 'https://');
+    setImageUrl(toolToEdit?.imageUrl || DEFAULT_IMAGE_URL);
+    setErrorMsg(null);
+  }, [isOpen, toolToEdit]);
+
   if (!isOpen) return null;
+
+  const isValidHttpUrl = (raw: string): boolean => {
+    try {
+      const parsed = new URL(raw.trim());
+      return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && Boolean(parsed.hostname);
+    } catch {
+      return false;
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,12 +73,16 @@ export const AILibraryManageModal: React.FC<AILibraryManageModalProps> = ({
       setErrorMsg('Por favor, informe uma descrição detalhada em português.');
       return;
     }
-    if (!accessUrl.trim() || !accessUrl.startsWith('http')) {
-      setErrorMsg('Por favor, informe um Link Oficial de Acesso válido (iniciando com https://).');
+    if (!isValidHttpUrl(accessUrl)) {
+      setErrorMsg('Por favor, informe um Link Oficial de Acesso válido (ex: https://site.com).');
       return;
     }
-    if (!pricingUrl.trim() || !pricingUrl.startsWith('http')) {
-      setErrorMsg('Por favor, informe um Link Oficial de Planos ou Compra válido.');
+    if (!isValidHttpUrl(pricingUrl)) {
+      setErrorMsg('Por favor, informe um Link Oficial de Planos ou Compra válido (ex: https://site.com/pricing).');
+      return;
+    }
+    if (imageUrl.trim() && !isValidHttpUrl(imageUrl)) {
+      setErrorMsg('A URL da imagem precisa ser um endereço válido iniciado por https:// ou http://.');
       return;
     }
 

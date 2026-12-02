@@ -34,6 +34,7 @@ import {
 } from '../utils/nexusVoice';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface SecurityScannerModalProps {
   isOpen: boolean;
@@ -410,6 +411,14 @@ export const SecurityScannerModal: React.FC<SecurityScannerModalProps> = ({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (isOpen && initialUrl.trim()) {
+      setUrlInput(initialUrl.trim());
+      handleScan(initialUrl.trim(), false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, initialUrl]);
+
   const speakReportAloud = (report: SecurityScanReport, extraVerdict?: string | null) => {
     if (!isSpeechSynthesisSupported()) return;
     const riskText =
@@ -539,9 +548,12 @@ Extensões Perigosas: ${currentReport.hasSuspiciousExtension ? currentReport.sus
 Recomendação: ${currentReport.recommendation}
 Varredura em: ${currentReport.scannedAt}`;
 
-    navigator.clipboard.writeText(summaryText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyTextSafely(summaryText).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   if (!isOpen) return null;

@@ -51,6 +51,10 @@ const CATEGORY_COLORS: Record<string, string> = {
   Educação: '#3b82f6',      // Azul neon
   Saúde: '#0ea5e9',         // Sky neon
   Negócios: '#6366f1',      // Índigo neon
+  Marketing: '#f97316',     // Laranja neon
+  Design: '#d946ef',        // Fúcsia neon
+  Dados: '#22d3ee',         // Turquesa neon
+  Jurídico: '#a855f7',      // Violeta neon
   Segurança: '#ef4444',     // Vermelho neon
   Programação: '#0284c7',   // Azul elétrico
   Produtividade: '#84cc16', // Lima neon
@@ -364,7 +368,7 @@ export const CategoryTimelineAnalytics: React.FC<CategoryTimelineAnalyticsProps>
             <span>Diversidade de IA</span>
           </div>
           <div className="text-xl sm:text-2xl font-bold font-mono text-white">
-            {topCategoriesList.length} <span className="text-xs text-slate-500 font-normal">/ 12</span>
+            {topCategoriesList.length} <span className="text-xs text-slate-500 font-normal">/ {CATEGORIES.length}</span>
           </div>
           <div className="text-[10px] text-slate-500">Categorias ativas</div>
         </div>
@@ -401,8 +405,8 @@ export const CategoryTimelineAnalytics: React.FC<CategoryTimelineAnalyticsProps>
                   margin={{ top: 10, right: 10, left: -20, bottom: 15 }}
                 >
                   <defs>
-                    {displayedActiveCategories.map((cat) => (
-                      <linearGradient key={cat} id={`grad-${cat}`} x1="0" y1="0" x2="0" y2="1">
+                    {displayedActiveCategories.map((cat, idx) => (
+                      <linearGradient key={cat} id={`nexus-cat-grad-${idx}`} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor={CATEGORY_COLORS[cat] || '#06b6d4'} stopOpacity={0.65} />
                         <stop offset="95%" stopColor={CATEGORY_COLORS[cat] || '#06b6d4'} stopOpacity={0.02} />
                       </linearGradient>
@@ -424,7 +428,7 @@ export const CategoryTimelineAnalytics: React.FC<CategoryTimelineAnalyticsProps>
                     allowDecimals={false}
                   />
                   <Tooltip content={<CustomTimelineTooltip />} />
-                  {displayedActiveCategories.map((cat) => (
+                  {displayedActiveCategories.map((cat, idx) => (
                     <Area
                       key={cat}
                       type="monotone"
@@ -433,7 +437,7 @@ export const CategoryTimelineAnalytics: React.FC<CategoryTimelineAnalyticsProps>
                       stroke={CATEGORY_COLORS[cat] || '#06b6d4'}
                       strokeWidth={2}
                       fillOpacity={1}
-                      fill={`url(#grad-${cat})`}
+                      fill={`url(#nexus-cat-grad-${idx})`}
                       stackId="1"
                     />
                   ))}

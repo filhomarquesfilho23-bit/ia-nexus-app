@@ -5,6 +5,7 @@ import { UsageDashboard } from './UsageDashboard';
 import { UsageStatisticsWidget } from './UsageStatisticsWidget';
 import { CategoryTimelineAnalytics } from './CategoryTimelineAnalytics';
 import { UsageTimelineAnalyticsModal } from './UsageTimelineAnalyticsModal';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface HistoryViewProps {
   chatHistory: ChatMessage[];
@@ -26,9 +27,12 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const copyText = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    void copyTextSafely(text).then((ok) => {
+      if (ok) {
+        setCopiedId(id);
+        setTimeout(() => setCopiedId(null), 2000);
+      }
+    });
   };
 
   return (

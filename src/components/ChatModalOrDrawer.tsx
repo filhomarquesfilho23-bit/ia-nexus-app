@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { ChatMessage, AssistantTone } from '../types';
 import { feedback } from '../utils/feedback';
 import {
@@ -10,21 +10,40 @@ import {
   Check,
   Volume2,
   VolumeX,
-  Bot,
   User,
   Sparkles,
   Sliders,
   Mic,
   MicOff,
-  AlertCircle,
   Zap,
+  Search,
+  Video,
+  HardHat,
+  Globe,
+  Crosshair,
 } from 'lucide-react';
 import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { PromptTipsCarousel } from './PromptTipsCarousel';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
+import nexusAppIconImg from '../assets/images/nexus_app_icon_1796155222266.jpg';
 import { VoiceCommandsModal } from './VoiceCommandsModal';
 import { detectVoiceCommand, VoiceCommandMatch } from '../utils/voiceCommands';
+import { copyTextSafely } from '../utils/clipboard';
+import { searchAllNexusAIs } from '../services/supportAIService';
+import {
+  speakAsNexus,
+  stopNexusSpeech,
+  unlockNexusVoice,
+  isSpeechSynthesisSupported,
+} from '../utils/nexusVoice';
+
+const CHAT_QUICK_TASKS = [
+  { label: 'Pesquisar', prompt: 'Pesquisar as melhores IAs e informações no catálogo', icon: Search },
+  { label: 'Criar Vídeo', prompt: 'Quero Criar Vídeo completo com roteiro, storyboard e legendas', icon: Video },
+  { label: 'Projeto de Obra', prompt: 'Quero fazer um Projeto de Obra com planta, orçamento, cronograma e 3D', icon: HardHat },
+  { label: 'Criar Site', prompt: 'Quero Criar Site completo em HTML, UX e SEO', icon: Globe },
+] as const;
 
 interface ChatModalOrDrawerProps {
   isOpen: boolean;
@@ -38,6 +57,7 @@ interface ChatModalOrDrawerProps {
   onOpenSettings: () => void;
   onOpenSecurityScanner?: () => void;
   onNavigateToPricing?: () => void;
+  onHighlightCatalogTools?: (toolIds: string[], primaryToolId?: string) => void;
 }
 
 export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
@@ -52,6 +72,7 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
   onOpenSettings,
   onOpenSecurityScanner,
   onNavigateToPricing,
+  onHighlightCatalogTools,
 }) => {
   const [input, setInput] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -219,17 +240,6 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
     );
   };
 
-  // Auto-save message history to localStorage
-  useEffect(() => {
-    try {
-      if (messages && messages.length > 0) {
-        localStorage.setItem('nexus_chat_history', JSON.stringify(messages));
-      }
-    } catch (e) {
-      console.warn('LocalStorage error:', e);
-    }
-  }, [messages]);
-
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -237,10 +247,31 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
   }, [messages, isSending, isOpen]);
 
   useEffect(() => {
-    if (!isOpen && isListening) {
+    if (!isOpen) {
       stopListening();
+      stopNexusSpeech();
+      setSpeakingId(null);
     }
-  }, [isOpen, isListening, stopListening]);
+  }, [isOpen, stopListening]);
+
+  useEffect(() => {
+    return () => {
+      stopNexusSpeech();
+    };
+  }, []);
+
+  const matchedToolsByMessageId = useMemo(() => {
+    const map = new Map<string, ReturnType<typeof searchAllNexusAIs>['internalTools']>();
+    let lastUserText = '';
+    for (const msg of messages) {
+      if (msg.role === 'user') {
+        lastUserText = msg.text;
+      } else if (msg.role === 'assistant' && lastUserText) {
+        map.set(msg.id, searchAllNexusAIs(lastUserText).internalTools.slice(0, 4));
+      }
+    }
+    return map;
+  }, [messages]);
 
   if (!isOpen) return null;
 
@@ -261,28 +292,31 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
   };
 
   const copyMessage = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    void copyTextSafely(text).then((ok) => {
+      if (ok) {
+        setCopiedId(id);
+        setTimeout(() => setCopiedId(null), 2000);
+      }
+    });
   };
 
   const speakMessage = (id: string, text: string) => {
-    if (!('speechSynthesis' in window)) return;
+    if (!isSpeechSynthesisSupported()) return;
+    unlockNexusVoice();
+    feedback.feedback('click');
 
     if (speakingId === id) {
-      window.speechSynthesis.cancel();
+      stopNexusSpeech();
       setSpeakingId(null);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.rate = speechRate || 1.0;
-    utterance.onend = () => setSpeakingId(null);
-    utterance.onerror = () => setSpeakingId(null);
     setSpeakingId(id);
-    window.speechSynthesis.speak(utterance);
+    speakAsNexus(text, {
+      rate: speechRate || 1.0,
+      onStart: () => setSpeakingId(id),
+      onEnd: () => setSpeakingId((curr) => (curr === id ? null : curr)),
+    });
   };
 
   const exportConversation = () => {
@@ -311,9 +345,9 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
           <div className="flex items-center gap-3">
             <div className="relative">
               <img
-                src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
+                src={nexusAppIconImg}
                 alt="Nexus Avatar"
-                className="w-10 h-10 rounded-full object-cover border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.5)]"
+                className="w-10 h-10 rounded-full object-cover object-center border border-cyan-400 shadow-[0_0_10px_rgba(6,182,212,0.5)]"
                 referrerPolicy="no-referrer"
               />
               <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-cyan-400 ring-2 ring-slate-950" />
@@ -445,103 +479,143 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
               <p className="text-xs sm:text-sm text-slate-400 max-w-md leading-relaxed">
                 Eu sou a Nexus. Posso orientar você no uso das 100 ferramentas de inteligência artificial, responder dúvidas técnicas, criar textos ou planejar estratégias.
               </p>
-              <div className="pt-2 flex flex-wrap justify-center gap-2 max-w-md">
-                {[
-                  'Quais ferramentas de Programação existem?',
-                  'Como gerar um bom prompt para fotos?',
-                  'Me explique a Matriz de Eisenhower.',
-                ].map((sug, i) => (
-                  <button
-                    key={i}
-                    onClick={() => onSendMessage(sug)}
-                    className="text-xs bg-slate-900 hover:bg-cyan-950/60 text-slate-300 hover:text-cyan-300 border border-slate-800 hover:border-cyan-700/50 rounded-lg px-3 py-1.5 transition-colors"
-                  >
-                    {sug}
-                  </button>
-                ))}
+              <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-lg">
+                {CHAT_QUICK_TASKS.map((task) => {
+                  const Icon = task.icon;
+                  return (
+                    <button
+                      key={task.label}
+                      type="button"
+                      onClick={() => {
+                        unlockNexusVoice();
+                        feedback.feedback('launch');
+                        void onSendMessage(task.prompt);
+                      }}
+                      className="px-3 py-2 rounded-xl bg-[#041120] hover:bg-[#00ffff] text-[#00ffff] hover:text-black border border-[#00ffff]/60 font-bold text-xs flex items-center justify-center gap-1.5 shadow-[0_0_14px_rgba(0,255,255,0.18)] active:scale-95 transition-all"
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{task.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (
-            messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                {msg.role === 'assistant' && (
-                  <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-cyan-500/40">
-                    <img
-                      src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
-                      alt="Nexus"
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-                )}
+            messages.map((msg) => {
+              const matchedTools = matchedToolsByMessageId.get(msg.id) || [];
 
+              return (
                 <div
-                  className={`max-w-[85%] sm:max-w-[75%] rounded-2xl p-3.5 space-y-1.5 ${
-                    msg.role === 'user'
-                      ? 'bg-cyan-500 text-black font-medium shadow-[0_0_15px_rgba(6,182,212,0.3)]'
-                      : 'bg-slate-900/90 border border-slate-800 text-slate-100 shadow-sm'
-                  }`}
+                  key={msg.id}
+                  className={`flex gap-3 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
-                    {msg.text}
-                  </div>
+                  {msg.role === 'assistant' && (
+                    <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-cyan-500/40">
+                      <img
+                        src={nexusAppIconImg}
+                        alt="Nexus"
+                        className="w-full h-full object-cover object-center"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+                  )}
 
                   <div
-                    className={`flex items-center justify-between pt-1 text-[10px] ${
-                      msg.role === 'user' ? 'text-black/70' : 'text-slate-500'
+                    className={`max-w-[85%] sm:max-w-[75%] rounded-2xl p-3.5 space-y-2 ${
+                      msg.role === 'user'
+                        ? 'bg-cyan-500 text-black font-medium shadow-[0_0_15px_rgba(6,182,212,0.3)]'
+                        : 'bg-slate-900/90 border border-slate-800 text-slate-100 shadow-sm'
                     }`}
                   >
-                    <span>{msg.timestamp}</span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => copyMessage(msg.id, msg.text)}
-                        className="hover:opacity-100 opacity-70 transition-opacity"
-                        title="Copiar mensagem"
-                        aria-label="Copiar mensagem"
-                      >
-                        {copiedId === msg.id ? (
-                          <Check className="w-3.5 h-3.5" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      {msg.role === 'assistant' && 'speechSynthesis' in window && (
+                    <div className="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed">
+                      {msg.text}
+                    </div>
+
+                    {matchedTools.length > 0 && onHighlightCatalogTools && (
+                      <div className="pt-2 border-t border-cyan-950/80 space-y-1.5">
+                        <div className="text-[10px] font-mono text-[#00ffff]">
+                          Atalhos do Catálogo (Destaque #00ffff):
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {matchedTools.map((tool) => (
+                            <button
+                              key={tool.id}
+                              type="button"
+                              onClick={() => {
+                                feedback.feedback('launch');
+                                onClose();
+                                onHighlightCatalogTools(
+                                  matchedTools.map((t) => t.id),
+                                  tool.id
+                                );
+                              }}
+                              className="px-2 py-1 rounded-lg bg-[#00ffff]/12 hover:bg-[#00ffff] text-[#00ffff] hover:text-black border border-[#00ffff]/70 text-[11px] font-bold flex items-center gap-1 transition-all active:scale-95"
+                              title={`Ir e destacar #${tool.id} ${tool.name} em ciano no catálogo`}
+                            >
+                              <Crosshair className="w-3 h-3 shrink-0" />
+                              <span>#{tool.id} {tool.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div
+                      className={`flex items-center justify-between pt-1 text-[10px] ${
+                        msg.role === 'user' ? 'text-black/70' : 'text-slate-500'
+                      }`}
+                    >
+                      <span>{msg.timestamp}</span>
+                      <div className="flex items-center gap-2">
                         <button
-                          onClick={() => speakMessage(msg.id, msg.text)}
-                          className="hover:opacity-100 opacity-70 transition-opacity"
-                          title={speakingId === msg.id ? 'Pausar voz' : 'Ouvir resposta'}
-                          aria-label="Ouvir resposta com voz"
+                          onClick={() => copyMessage(msg.id, msg.text)}
+                          className="hover:opacity-100 opacity-85 transition-opacity flex items-center gap-1"
+                          title="Copiar mensagem"
+                          aria-label="Copiar mensagem"
                         >
-                          {speakingId === msg.id ? (
-                            <VolumeX className="w-3.5 h-3.5 text-cyan-400" />
+                          {copiedId === msg.id ? (
+                            <Check className="w-3.5 h-3.5 text-[#00ffff]" />
                           ) : (
-                            <Volume2 className="w-3.5 h-3.5" />
+                            <Copy className="w-3.5 h-3.5" />
                           )}
+                          <span>{copiedId === msg.id ? 'Copiado' : 'Copiar'}</span>
                         </button>
-                      )}
+                        {msg.role === 'assistant' && 'speechSynthesis' in window && (
+                          <button
+                            onClick={() => speakMessage(msg.id, msg.text)}
+                            className="hover:opacity-100 opacity-85 transition-opacity flex items-center gap-1"
+                            title={speakingId === msg.id ? 'Pausar voz' : 'Ouvir resposta'}
+                            aria-label="Ouvir resposta com voz"
+                          >
+                            {speakingId === msg.id ? (
+                              <VolumeX className="w-3.5 h-3.5 text-[#00ffff]" />
+                            ) : (
+                              <Volume2 className="w-3.5 h-3.5" />
+                            )}
+                            <span>{speakingId === msg.id ? 'Parar' : 'Voz'}</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {msg.role === 'user' && (
-                  <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
-                    <User className="w-4 h-4" />
-                  </div>
-                )}
-              </div>
-            ))
+                  {msg.role === 'user' && (
+                    <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 shrink-0">
+                      <User className="w-4 h-4" />
+                    </div>
+                  )}
+                </div>
+              );
+            })
           )}
 
           {isSending && (
             <div className="flex gap-3 justify-start items-center animate-pulse">
               <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 border border-[#00e5ff] shadow-[0_0_14px_rgba(0,229,255,0.6)]">
                 <img
-                  src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
+                  src={nexusAppIconImg}
                   alt="NEXUS"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                   referrerPolicy="no-referrer"
                 />
                 <span className="absolute inset-0 bg-[#00e5ff]/20 animate-ping rounded-full pointer-events-none" />
@@ -557,6 +631,29 @@ export const ChatModalOrDrawer: React.FC<ChatModalOrDrawerProps> = ({
             </div>
           )}
           <div ref={messagesEndRef} />
+        </div>
+
+        {/* 4 Botões Rápidos Fixos no Assistente Central */}
+        <div className="px-3 sm:px-4 py-2 border-t border-cyan-950/60 bg-[#030914] flex flex-wrap items-center gap-1.5 shrink-0">
+          {CHAT_QUICK_TASKS.map((task) => {
+            const Icon = task.icon;
+            return (
+              <button
+                key={task.label}
+                type="button"
+                disabled={isSending}
+                onClick={() => {
+                  unlockNexusVoice();
+                  feedback.feedback('launch');
+                  void onSendMessage(task.prompt);
+                }}
+                className="px-2.5 py-1.5 rounded-lg bg-[#041120] hover:bg-[#00ffff] disabled:opacity-50 text-[#00ffff] hover:text-black border border-[#00ffff]/55 text-[11px] font-bold flex items-center gap-1.5 transition-all active:scale-95"
+              >
+                <Icon className="w-3 h-3 shrink-0" />
+                <span>{task.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Dynamic Prompt Tips Carousel based on selected tone */}

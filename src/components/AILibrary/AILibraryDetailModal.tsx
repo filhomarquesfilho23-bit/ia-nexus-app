@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { LibraryAITool } from '../../data/aiLibraryData';
 import {
   X,
@@ -17,6 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { feedback } from '../../utils/feedback';
+import { copyTextSafely } from '../../utils/clipboard';
 
 interface AILibraryDetailModalProps {
   tool: LibraryAITool;
@@ -33,12 +34,22 @@ export const AILibraryDetailModal: React.FC<AILibraryDetailModalProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  useEffect(() => {
+    if (!confirmingDelete) return;
+    const timer = window.setTimeout(() => setConfirmingDelete(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmingDelete]);
 
   const handleCopy = () => {
     feedback.feedback('click');
-    navigator.clipboard.writeText(`${tool.name} - ${tool.accessUrl}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyTextSafely(`${tool.name} - ${tool.accessUrl}`).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   const pricingBadgeColor =
@@ -245,16 +256,22 @@ export const AILibraryDetailModal: React.FC<AILibraryDetailModalProps> = ({
                   type="button"
                   onClick={() => {
                     feedback.feedback('click');
-                    if (window.confirm(`Tem certeza que deseja remover "${tool.name}" da biblioteca?`)) {
+                    if (confirmingDelete) {
                       onDelete(tool.id);
                       onClose();
+                    } else {
+                      setConfirmingDelete(true);
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-black/60 hover:bg-rose-950/60 border border-slate-900 hover:border-rose-500/60 text-slate-400 hover:text-rose-400 flex items-center gap-1.5 transition-colors"
-                  title="Remover ferramenta"
+                  className={`px-3 py-1.5 rounded-lg border flex items-center gap-1.5 transition-colors ${
+                    confirmingDelete
+                      ? 'bg-rose-600 border-rose-400 text-white font-bold'
+                      : 'bg-black/60 hover:bg-rose-950/60 border-slate-900 hover:border-rose-500/60 text-slate-400 hover:text-rose-400'
+                  }`}
+                  title={confirmingDelete ? 'Toque novamente para confirmar remoção' : 'Remover ferramenta'}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Remover</span>
+                  <span>{confirmingDelete ? 'Confirmar remoção?' : 'Remover'}</span>
                 </button>
               )}
             </div>

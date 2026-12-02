@@ -46,6 +46,10 @@ async function startServer() {
   const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '10mb' }));
+  app.use((_req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self)');
+    next();
+  });
 
   const buildAssistantFallback = (userMsg: string, userTone: string): string => {
     let greeting = 'Olá! Sou a Nexus, sua assistente virtual de inteligência artificial.';
@@ -69,11 +73,12 @@ async function startServer() {
   // API Route: Nexus Assistant Chat (Keyless Pollinations GET)
   app.post('/api/chat', async (req, res) => {
     const { message, systemInstruction, history, tone } = req.body || {};
-    if (!message) {
+    if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Mensagem obrigatória' });
     }
 
-    const userTone = tone || 'Profissional';
+    const cleanMessage = message.trim();
+    const userTone = typeof tone === 'string' && tone.trim() ? tone.trim() : 'Profissional';
 
     try {
       const toneGuidelines: Record<string, string> = {
@@ -97,10 +102,12 @@ async function startServer() {
         'Você é a Nexus, assistente virtual do ecossistema NEXUS AI 100 (100 ferramentas de IA, criador de jogos, criador de sites, assistente por voz e AI Antivírus). Responda sempre em português brasileiro.';
 
       const fullPrompt = [
-        baseInstruction,
+        typeof systemInstruction === 'string' && systemInstruction.trim()
+          ? systemInstruction.trim()
+          : baseInstruction,
         `Tom: ${userTone}. ${toneGuidelines[userTone] || ''}`,
         historySnippet ? `Histórico recente:\n${historySnippet}` : '',
-        `Usuário: ${String(message)}`,
+        `Usuário: ${cleanMessage}`,
         'Responda em português brasileiro:',
       ]
         .filter(Boolean)
@@ -110,26 +117,27 @@ async function startServer() {
       return res.json({ text });
     } catch (error: any) {
       console.warn('[Nexus Chat Service Notice]:', error?.message || 'Handled with fallback');
-      return res.json({ text: buildAssistantFallback(String(message), userTone) });
+      return res.json({ text: buildAssistantFallback(cleanMessage, userTone) });
     }
   });
 
   // API Route: Specialized Tool Execution (Keyless Pollinations GET)
   app.post('/api/tool-execute', async (req, res) => {
     const { toolId, toolName, category, prompt, parameters } = req.body || {};
-    if (!prompt) {
+    if (typeof prompt !== 'string' || !prompt.trim()) {
       return res.status(400).json({ error: 'Prompt obrigatório' });
     }
+    const cleanPrompt = prompt.trim();
 
     const buildSimulatedResult = () => {
       return (
         `### ⚡ Resultado da Execução: ${toolName || 'Ferramenta'}\n\n` +
         `**Categoria:** ${category || 'Geral'} | **ID:** \`${toolId || 'tool-0'}\`\n\n` +
         `#### 🎯 Análise do Pedido:\n` +
-        `> "${prompt}"\n\n` +
+        `> "${cleanPrompt}"\n\n` +
         `#### 📋 Entrega Estruturada:\n` +
         `1. **Diretriz Central:** O pedido foi processado com foco em alta eficiência e aplicação prática para a área de ${category || 'Produtividade'}.\n` +
-        `2. **Especificações Aplicadas:** ${parameters ? Object.entries(parameters).map(([k, v]) => `\`${k}: ${v}\``).join(' · ') : 'Configurações padrão otimizadas'}.\n` +
+        `2. **Especificações Aplicadas:** ${parameters && typeof parameters === 'object' ? Object.entries(parameters).map(([k, v]) => `\`${k}: ${v}\``).join(' · ') : 'Configurações padrão otimizadas'}.\n` +
         `3. **Próximo Passo:** Tente novamente em instantes para receber a geração expandida da IA pública gratuita.\n\n` +
         `---\n` +
         `*Processado pelo ecossistema NEXUS AI 100.*`
@@ -138,7 +146,7 @@ async function startServer() {
 
     try {
       const paramsText =
-        parameters && Object.keys(parameters).length > 0
+        parameters && typeof parameters === 'object' && Object.keys(parameters).length > 0
           ? Object.entries(parameters)
               .map(([k, v]) => `${k}: ${v}`)
               .join(', ')
@@ -149,7 +157,7 @@ async function startServer() {
         `(Categoria: ${category || 'Geral'}) do NEXUS AI 100. ` +
         `Execute o pedido com alta qualidade prática, formatação limpa em Markdown e responda SEMPRE em português brasileiro. ` +
         `Parâmetros: ${paramsText}. ` +
-        `Pedido: ${String(prompt)}`;
+        `Pedido: ${cleanPrompt}`;
 
       const text = await fetchPollinationsText(fullPrompt, 28000);
 
@@ -201,7 +209,7 @@ async function startServer() {
   app.get('/api/download-app', (req, res) => {
     const targetUrl = resolvePublicAppUrl(req);
     const safeHref = targetUrl.replace(/["'<>]/g, '');
-    const safeJsUrl = JSON.stringify(safeHref);
+    const safeJsUrl = JSON.stringify(safeHref).replace(/</g, '\\u003c');
 
     const htmlContent = `<!DOCTYPE html>
 <html lang="pt-BR">

@@ -171,7 +171,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({ onSelectPlan }) 
     <section
       ref={sectionRef}
       id="pricing-section"
-      className="relative py-12 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-[#000000] text-slate-100"
+      className="relative py-12 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto bg-transparent text-slate-100"
     >
       {/* Background Cyber Glow Accents */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-[#00e5ff]/10 rounded-full blur-[140px] pointer-events-none" />

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { Tool, ToolCategory, ToolStatus } from '../types/nexus';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Tool, ToolCategory } from '../types/nexus';
 import { CATEGORIES, CATEGORY_DESCRIPTIONS } from '../data/toolsData';
 import { IconRenderer } from './IconRenderer';
 import {
@@ -9,16 +9,14 @@ import {
   Filter,
   Zap,
   Sparkles,
-  ShieldAlert,
   ShieldCheck,
-  CheckCircle2,
-  Clock,
-  FlaskConical,
   Mic,
   MicOff,
+  X,
 } from 'lucide-react';
 import { feedback } from '../utils/feedback';
 import { getToolRobotImage, getCategoryRobotImage } from '../utils/robotAvatars';
+import { BlinkingRobotAvatar } from './BlinkingRobotAvatar';
 import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { MicErrorNotice } from './MicErrorNotice';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
@@ -32,6 +30,10 @@ interface ToolsCatalogProps {
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
   onOpenSecurityScanner?: () => void;
+  highlightedToolIds?: string[];
+  focusToolId?: string | null;
+  focusNonce?: number;
+  onClearHighlights?: () => void;
 }
 
 const normalizeStr = (str: string) =>
@@ -50,10 +52,35 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
   searchQuery: externalSearch,
   onSearchChange: externalOnSearchChange,
   onOpenSecurityScanner,
+  highlightedToolIds = [],
+  focusToolId = null,
+  focusNonce = 0,
+  onClearHighlights,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>(initialCategory);
   const [internalSearch, setInternalSearch] = useState('');
   const [showMicModal, setShowMicModal] = useState(false);
+
+  // Quando o assistente aponta ferramentas no catálogo, garante categoria 'all' e rola até o card destacado em #00ffff
+  useEffect(() => {
+    if (!focusToolId && highlightedToolIds.length === 0) return;
+    setSelectedCategory('all');
+    const targetId = focusToolId || highlightedToolIds[0];
+    if (!targetId) return;
+    let timer = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        const el =
+          document.getElementById(`catalog-tool-${targetId}`) ||
+          document.getElementById('tools-catalog-section');
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 130);
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [focusToolId, highlightedToolIds, focusNonce]);
   const {
     isListening: isSearchListening,
     isSupported: isSearchMicSupported,
@@ -98,35 +125,11 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
     });
   }, [tools, selectedCategory, currentSearch]);
 
-  const renderStatusBadge = (status: ToolStatus) => {
-    switch (status) {
-      case 'ready':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-emerald-950/80 text-emerald-400 border border-emerald-500/40 shadow-[0_0_8px_rgba(16,185,129,0.2)]">
-            <CheckCircle2 className="w-2.5 h-2.5" />
-            <span>Pronto</span>
-          </span>
-        );
-      case 'beta':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-950/80 text-amber-300 border border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
-            <FlaskConical className="w-2.5 h-2.5" />
-            <span>Beta</span>
-          </span>
-        );
-      case 'coming_soon':
-      default:
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-cyan-950/40 text-cyan-400/80 border border-cyan-800/40">
-            <Clock className="w-2.5 h-2.5" />
-            <span>Em Breve</span>
-          </span>
-        );
-    }
-  };
-
   return (
-    <section className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
+    <section
+      id="tools-catalog-section"
+      className="py-6 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6"
+    >
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -150,10 +153,10 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
             value={currentSearch}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder={isSearchListening ? 'Ouvindo nome da ferramenta...' : 'Buscar por nome, #079, categoria...'}
-            className={`w-full bg-[#050a10] border rounded-xl pl-10 pr-24 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition-all shadow-inner ${
+            className={`w-full bg-[#040c18]/65 backdrop-blur-md border rounded-xl pl-10 pr-24 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none transition-all shadow-inner ${
               isSearchListening
                 ? 'border-rose-500 shadow-[0_0_15px_rgba(244,63,94,0.28)]'
-                : 'border-cyan-900/60 focus:border-[#00e5ff] focus:shadow-[0_0_15px_rgba(0,229,255,0.2)]'
+                : 'border-cyan-500/30 focus:border-[#00e5ff] focus:shadow-[0_0_15px_rgba(0,229,255,0.24)]'
             }`}
           />
           <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
@@ -215,10 +218,10 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
               feedback.feedback('click');
               setSelectedCategory('all');
             }}
-            className={`px-3.5 py-2 rounded-full font-medium whitespace-nowrap shrink-0 transition-all ${
+            className={`px-3.5 py-2 rounded-full font-medium whitespace-nowrap shrink-0 transition-all backdrop-blur-md ${
               selectedCategory === 'all'
-                ? 'bg-[#00e5ff] text-black font-bold shadow-[0_0_15px_rgba(0,229,255,0.4)]'
-                : 'bg-[#080e16] hover:bg-[#0d1724] text-slate-300 border border-slate-800'
+                ? 'bg-[#00e5ff] text-black font-bold shadow-[0_0_15px_rgba(0,229,255,0.45)]'
+                : 'bg-[#040c18]/62 hover:bg-[#081c30]/78 text-slate-200 border border-cyan-500/25 hover:border-[#00e5ff]/60'
             }`}
           >
             Todas (100)
@@ -234,10 +237,10 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                   feedback.feedback('click');
                   setSelectedCategory(cat);
                 }}
-                className={`pl-1.5 pr-3 py-1.5 rounded-full font-medium whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
+                className={`pl-1.5 pr-3 py-1.5 rounded-full font-medium whitespace-nowrap shrink-0 transition-all backdrop-blur-md flex items-center gap-2 ${
                   isSelected
-                    ? 'bg-[#00e5ff] text-black font-bold shadow-[0_0_15px_rgba(0,229,255,0.4)]'
-                    : 'bg-[#080e16] hover:bg-[#0d1724] text-slate-300 border border-slate-800 hover:border-[#00e5ff]/60'
+                    ? 'bg-[#00e5ff] text-black font-bold shadow-[0_0_15px_rgba(0,229,255,0.45)]'
+                    : 'bg-[#040c18]/62 hover:bg-[#081c30]/78 text-slate-200 border border-cyan-500/25 hover:border-[#00e5ff]/60'
                 }`}
               >
                 <img
@@ -272,6 +275,32 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
           </div>
         )}
       </div>
+
+      {/* Highlighted Tools Cyan (#00ffff) Banner */}
+      {highlightedToolIds.length > 0 && (
+        <div className="p-3 rounded-2xl bg-[#00ffff]/12 border-2 border-[#00ffff] shadow-[0_0_26px_rgba(0,255,255,0.35)] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#00ffff]">
+            <Sparkles className="w-4 h-4 shrink-0 animate-pulse" />
+            <span>
+              {highlightedToolIds.length} ferramenta{highlightedToolIds.length > 1 ? 's' : ''} recomendada
+              {highlightedToolIds.length > 1 ? 's' : ''} destacada{highlightedToolIds.length > 1 ? 's' : ''} em ciano no catálogo
+            </span>
+          </div>
+          {onClearHighlights && (
+            <button
+              type="button"
+              onClick={() => {
+                feedback.feedback('click');
+                onClearHighlights();
+              }}
+              className="px-2.5 py-1 rounded-lg bg-black/80 hover:bg-[#00ffff] text-[#00ffff] hover:text-black border border-[#00ffff]/70 text-xs font-bold flex items-center gap-1 transition-all"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Limpar destaque</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Tools Count Bar */}
       <div className="flex items-center justify-between text-xs text-slate-400 border-b border-slate-900 pb-2">
@@ -308,11 +337,13 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
           {filteredTools.map((tool) => {
             const isFav = favorites.includes(tool.id) || favorites.includes(`tool-${tool.number}`);
             const isScannerTool = tool.id === '079' || tool.number === 79;
+            const isHighlighted = highlightedToolIds.includes(tool.id);
             const robotPhoto = getToolRobotImage(tool.number, tool.category);
 
             return (
               <div
                 key={tool.id}
+                id={`catalog-tool-${tool.id}`}
                 onClick={() => {
                   feedback.feedback('launch');
                   if (isScannerTool && onOpenSecurityScanner) {
@@ -321,15 +352,22 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                     onSelectTool(tool);
                   }
                 }}
-                className={`group relative bg-[#050a11] hover:bg-[#081320] border rounded-[28px] p-3 sm:p-3.5 flex flex-col items-center text-center justify-between transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
-                  isScannerTool
-                    ? 'border-[#00e5ff]/80 hover:border-[#00e5ff] shadow-[0_0_22px_rgba(0,229,255,0.28)]'
-                    : 'border-cyan-950/90 hover:border-[#00e5ff]/80 hover:shadow-[0_0_22px_rgba(0,229,255,0.2)]'
+                className={`group relative backdrop-blur-md border rounded-[28px] p-3 sm:p-3.5 flex flex-col items-center text-center justify-between transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${
+                  isHighlighted
+                    ? 'bg-[#00ffff]/14 border-2 border-[#00ffff] shadow-[0_0_32px_rgba(0,255,255,0.68)] ring-2 ring-[#00ffff]/80 scale-[1.02] z-10'
+                    : isScannerTool
+                      ? 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-[#00e5ff]/80 hover:border-[#00e5ff] shadow-[0_0_24px_rgba(0,229,255,0.3)]'
+                      : 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-cyan-500/25 hover:border-[#00e5ff]/85 hover:shadow-[0_0_24px_rgba(0,229,255,0.24)]'
                 }`}
               >
+                {isHighlighted && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#00ffff] text-black text-[9px] font-black uppercase tracking-wider shadow-[0_0_16px_rgba(0,255,255,0.95)] whitespace-nowrap z-20">
+                    Destaque IA
+                  </span>
+                )}
                 {/* Top row: Number + Favorite */}
                 <div className="w-full flex items-center justify-between gap-1 mb-1.5">
-                  <span className="text-[10px] font-mono text-[#00e5ff] font-bold">
+                  <span className={`text-[10px] font-mono font-bold ${isHighlighted ? 'text-[#00ffff]' : 'text-[#00e5ff]'}`}>
                     #{tool.id}
                   </span>
 
@@ -352,23 +390,15 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                   </button>
                 </div>
 
-                {/* Circular Robot Photo */}
+                {/* Circular Robot Photo with Unique Colored Blinking Eyes */}
                 <div className="relative mb-2.5">
-                  <div
-                    className={`w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-2 bg-black transition-all duration-300 ${
-                      isScannerTool
-                        ? 'border-[#00e5ff] shadow-[0_0_18px_rgba(0,229,255,0.55)]'
-                        : 'border-[#00e5ff]/55 group-hover:border-[#00e5ff] shadow-[0_0_14px_rgba(0,229,255,0.22)] group-hover:shadow-[0_0_20px_rgba(0,229,255,0.45)]'
-                    }`}
-                  >
-                    <img
-                      src={robotPhoto}
-                      alt={`Robô IA ${tool.name}`}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
-                    />
-                  </div>
+                  <BlinkingRobotAvatar
+                    src={robotPhoto}
+                    alt={`Robô IA ${tool.name}`}
+                    colorIndex={tool.number}
+                    className="w-16 h-16 sm:w-[72px] sm:h-[72px]"
+                    imgClassName="object-cover object-top"
+                  />
                   <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-black border border-[#00e5ff]/70 flex items-center justify-center text-[#00e5ff] shadow-[0_0_10px_rgba(0,229,255,0.35)]">
                     <IconRenderer name={tool.icon} className="w-3 h-3" />
                   </div>

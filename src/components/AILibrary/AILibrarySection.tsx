@@ -53,18 +53,28 @@ export const AILibrarySection: React.FC<AILibrarySectionProps> = ({ onOpenAssist
   const [detailModalTool, setDetailModalTool] = useState<LibraryAITool | null>(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [toolToEdit, setToolToEdit] = useState<LibraryAITool | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   // Sync to localStorage whenever tools state changes
   useEffect(() => {
     saveStoredLibraryTools(tools);
   }, [tools]);
 
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const timer = window.setTimeout(() => setConfirmingReset(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmingReset]);
+
   const handleResetToDefault = () => {
     feedback.feedback('click');
-    if (window.confirm('Deseja restaurar as 100 ferramentas de inteligência artificial padrão da biblioteca?')) {
+    if (confirmingReset) {
       const resetTools = resetLibraryToolsToDefault();
       setTools(resetTools);
+      setConfirmingReset(false);
       feedback.feedback('launch');
+    } else {
+      setConfirmingReset(true);
     }
   };
 
@@ -254,11 +264,15 @@ export const AILibrarySection: React.FC<AILibrarySectionProps> = ({ onOpenAssist
             <button
               type="button"
               onClick={handleResetToDefault}
-              className="px-4 py-2.5 rounded-xl bg-black/70 hover:bg-slate-900 border border-cyan-950 hover:border-[#00e5ff]/60 text-slate-300 hover:text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors"
+              className={`px-4 py-2.5 rounded-xl border font-medium text-xs flex items-center justify-center gap-1.5 transition-colors ${
+                confirmingReset
+                  ? 'bg-amber-500 text-black border-amber-300 font-bold'
+                  : 'bg-black/70 hover:bg-slate-900 border-cyan-950 hover:border-[#00e5ff]/60 text-slate-300 hover:text-white'
+              }`}
               title="Restaurar a lista original de 100 ferramentas verificadas"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Restaurar 100 Padrões</span>
+              <RotateCcw className={`w-3.5 h-3.5 ${confirmingReset ? 'text-black' : 'text-cyan-400'}`} />
+              <span>{confirmingReset ? 'Confirmar restauração?' : 'Restaurar 100 Padrões'}</span>
             </button>
           </div>
         </div>
@@ -551,6 +565,13 @@ const LibraryToolCard: React.FC<LibraryToolCardProps> = ({
   onDelete,
 }) => {
   const [imgError, setImgError] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+
+  useEffect(() => {
+    if (!confirmingDelete) return;
+    const timer = window.setTimeout(() => setConfirmingDelete(false), 4000);
+    return () => window.clearTimeout(timer);
+  }, [confirmingDelete]);
 
   const pricingBadgeColor =
     tool.pricingType === 'gratuito'
@@ -727,15 +748,22 @@ const LibraryToolCard: React.FC<LibraryToolCardProps> = ({
             <button
               type="button"
               onClick={() => {
-                if (window.confirm(`Remover "${tool.name}" da biblioteca?`)) {
+                feedback.feedback('click');
+                if (confirmingDelete) {
                   onDelete();
+                } else {
+                  setConfirmingDelete(true);
                 }
               }}
-              className="py-1.5 px-2 rounded-lg bg-black/80 hover:bg-rose-950/60 border border-slate-800 hover:border-rose-500/60 text-slate-400 hover:text-rose-300 flex items-center justify-center gap-1 transition-all active:scale-95"
-              title="Excluir ferramenta"
+              className={`py-1.5 px-2 rounded-lg border flex items-center justify-center gap-1 transition-all active:scale-95 ${
+                confirmingDelete
+                  ? 'bg-rose-600 border-rose-400 text-white'
+                  : 'bg-black/80 hover:bg-rose-950/60 border-slate-800 hover:border-rose-500/60 text-slate-400 hover:text-rose-300'
+              }`}
+              title={confirmingDelete ? 'Toque novamente para confirmar exclusão' : 'Excluir ferramenta'}
             >
               <Trash2 className="w-3 h-3 shrink-0" />
-              <span>Excluir</span>
+              <span>{confirmingDelete ? 'Confirmar?' : 'Excluir'}</span>
             </button>
           </div>
         </div>

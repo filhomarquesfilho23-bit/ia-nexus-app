@@ -24,7 +24,7 @@ export default defineConfig(() => {
           name: 'IA NEXUS',
           short_name: 'IA NEXUS',
           description:
-            'Aplicativo completo com 100 ferramentas de IA, voz Nexus, Scanner Universal de documentos e objetos, Criador de Sites e Jogos e Agente Tela.',
+            'Aplicativo completo com 100 ferramentas de IA, voz Nexus, Criador de Sites e Jogos e Agente Tela.',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',
@@ -60,13 +60,6 @@ export default defineConfig(() => {
               short_name: 'Ferramentas',
               description: 'Abrir o catálogo completo com 100 ferramentas de IA',
               url: '/?action=tools',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
-            },
-            {
-              name: 'Scanner Universal',
-              short_name: 'Scanner',
-              description: 'Escanear documentos, objetos e QR Codes pela câmera',
-              url: '/?action=scanner',
               icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
             },
             {
@@ -120,8 +113,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
-          type: 'module',
+          enabled: false,
         },
       }),
     ],

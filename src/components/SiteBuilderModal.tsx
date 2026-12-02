@@ -22,6 +22,7 @@ import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { speakAsNexus, stopNexusSpeech, isSpeechSynthesisSupported } from '../utils/nexusVoice';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface SiteBuilderModalProps {
   isOpen: boolean;
@@ -176,9 +177,12 @@ export const SiteBuilderModal: React.FC<SiteBuilderModalProps> = ({
   const handleCopyHtml = () => {
     if (!generatedHtml) return;
     feedback.feedback('click');
-    navigator.clipboard.writeText(generatedHtml);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyTextSafely(generatedHtml).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   const handleDownloadHtml = () => {

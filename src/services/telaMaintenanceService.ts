@@ -38,8 +38,7 @@ const APP_JSON_STORAGE_KEYS = [
   'nexus_favorites',
   'nexus_chat_history',
   'nexus_tool_history',
-  'ia_nexus_universal_scans_v1',
-  'nexus_ai_library_custom_tools_v1',
+  'nexus_ai_library_tools',
 ];
 
 let capturedErrors: CapturedAppError[] = [];
@@ -74,9 +73,17 @@ export function initTelaErrorMonitor(): void {
   monitorInitialized = true;
 
   window.addEventListener('error', (event) => {
-    const msg = event.message || 'Erro de execução detectado';
-    // Ignora ruído irrelevante de extensões ou ResizeObserver
-    if (/ResizeObserver|WebSocket/i.test(msg)) return;
+    const msg = event.message || '';
+    // Ignora ruído irrelevante de scripts externos (anúncios/extensões), cross-origin e ResizeObserver
+    if (!msg || /^Script error\.?$/i.test(msg.trim())) return;
+    if (/ResizeObserver|WebSocket|bauval|adsterra|NotAllowedError/i.test(msg)) return;
+    if (
+      event.filename &&
+      /^https?:\/\//i.test(event.filename) &&
+      !event.filename.startsWith(window.location.origin)
+    ) {
+      return;
+    }
     capturedErrors = [
       {
         id: `err-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -94,8 +101,10 @@ export function initTelaErrorMonitor(): void {
     const msg =
       typeof reason === 'string'
         ? reason
-        : reason?.message || 'Falha assíncrona capturada em segundo plano';
-    if (/WebSocket|AbortError/i.test(msg)) return;
+        : reason?.message || '';
+    if (!msg || /WebSocket|AbortError|Script error|bauval|adsterra|Load failed|NotAllowedError/i.test(msg)) {
+      return;
+    }
     capturedErrors = [
       {
         id: `rej-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -180,10 +189,19 @@ export async function runDailyMaintenance(
             optimizedItems += parsed.length - unique.length;
           }
         } else if (
-          (key === 'nexus_tool_history' || key === 'nexus_chat_history') &&
+          key === 'nexus_tool_history' &&
           Array.isArray(parsed) &&
           parsed.length > 120
         ) {
+          // toolHistory é armazenado do mais recente para o mais antigo
+          localStorage.setItem(key, JSON.stringify(parsed.slice(0, 120)));
+          optimizedItems += parsed.length - 120;
+        } else if (
+          key === 'nexus_chat_history' &&
+          Array.isArray(parsed) &&
+          parsed.length > 120
+        ) {
+          // chatHistory é armazenado em ordem cronológica (mais recente no fim)
           localStorage.setItem(key, JSON.stringify(parsed.slice(-120)));
           optimizedItems += parsed.length - 120;
         }
@@ -207,7 +225,7 @@ export async function runDailyMaintenance(
         id: 'storage',
         name: 'Armazenamento Local e Dados Salvos',
         status: 'ok',
-        details: 'Todos os dados locais (favoritos, histórico, scanner e configurações) estão íntegros e sem corrupção.',
+        details: 'Todos os dados locais (favoritos, histórico e configurações) estão íntegros e sem corrupção.',
       });
     }
   } catch {
@@ -418,7 +436,7 @@ export async function askTelaAssistant(
   const prompt =
     `Você é a Agente Tela, guia oficial e especialista em manutenção diária do aplicativo IA NEXUS. ` +
     `O IA NEXUS tem: 100 Ferramentas de IA em 16 Categorias (com fotos de robôs), Biblioteca de 100 IAs externas, ` +
-    `Scanner Universal de Documentos (OCR) / Objetos / QR Code, Criador de Sites IA (HTML grátis), Criador de Jogos HTML5, ` +
+    `Criador de Sites IA (HTML grátis), Criador de Jogos HTML5, ` +
     `AI Antivírus (#079), Assistente Nexus por voz e texto, Favoritos, Histórico e instalação como Aplicativo (PWA) — tudo gratuito sem precisar de chave de API.\n` +
     `${errorContext} ${reportContext}\n` +
     `Responda de forma simpática, didática, prática e direta em português brasileiro à dúvida do usuário: "${question}"`;
@@ -429,7 +447,7 @@ export async function askTelaAssistant(
     return (
       `Olá! Sou a **Agente Tela**. Para usar qualquer recurso do **IA NEXUS**, basta tocar no botão correspondente na tela inicial:\n\n` +
       `- **100 Ferramentas:** escolha uma categoria ou clique em qualquer robô para abrir e executar.\n` +
-      `- **Scanner Universal:** digitalize documentos (com leitura de texto), objetos ou QR Codes pela câmera ou galeria.\n` +
+      `- **Criador de Sites e Jogos:** gere sites HTML e jogos HTML5 jogáveis grátis na hora.\n` +
       `- **Manutenção Diária:** na aba "Manutenção & Erros" aqui mesmo, você pode verificar e corrigir o app com 1 clique.`
     );
   }

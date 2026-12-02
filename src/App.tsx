@@ -1,18 +1,16 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { TOOLS_DATA, CATEGORIES, CATEGORY_DESCRIPTIONS } from './data/toolsData';
-import { AITool, ChatMessage, ToolExecutionHistoryItem, ToolCategory, AssistantTone, UserSyncPayload } from './types';
+import { AITool, ChatMessage, ToolExecutionHistoryItem, AssistantTone, UserSyncPayload } from './types';
 import { useAuth } from './context/AuthContext';
 import { saveUserSyncData, subscribeUserSyncData } from './services/firebase';
 import { sendChatMessageWithPollinations } from './services/pollinationsService';
 import { Header } from './components/Header';
-import { AssistantHero } from './components/AssistantHero';
 import { HeroSection } from './components/HeroSection';
 import { ToolsCatalog } from './components/ToolsCatalog';
 import { ToolDetailModal } from './components/ToolDetailModal';
 import { SecurityScannerModal } from './components/SecurityScannerModal';
 import { SiteBuilderModal } from './components/SiteBuilderModal';
 import { GameBuilderModal } from './components/GameBuilderModal';
-import { UniversalScannerModal, ScannerMode } from './components/UniversalScannerModal';
 import { AgenteTelaModal, TelaTab } from './components/AgenteTelaModal';
 import {
   initTelaErrorMonitor,
@@ -31,26 +29,22 @@ import { HistoryView } from './components/HistoryView';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { IconRenderer } from './components/IconRenderer';
 import { AILibrarySection } from './components/AILibrary/AILibrarySection';
+import { AILibraryDetailModal } from './components/AILibrary/AILibraryDetailModal';
+import { LibraryAITool } from './data/aiLibraryData';
+import { SupportAIModal } from './components/SupportAIModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { AppSplashScreen } from './components/AppSplashScreen';
+import { BlinkingRobotAvatar } from './components/BlinkingRobotAvatar';
+import { DeepSpaceStarfield } from './components/DeepSpaceStarfield';
 import { AppUpdateToast } from './components/AppUpdateToast';
 import { feedback } from './utils/feedback';
 import { getToolRobotImage, getCategoryRobotImage } from './utils/robotAvatars';
 import { speakAsNexus } from './utils/nexusVoice';
 import {
-  Sparkles,
   Zap,
-  Shield,
-  Layers,
   ArrowRight,
   Smartphone,
-  ExternalLink,
-  Bot,
   BookOpen,
-  ScanLine,
-  FileText,
-  Box,
-  QrCode,
   Mic,
 } from 'lucide-react';
 
@@ -61,9 +55,37 @@ const normalizeStr = (str: string) =>
     .toLowerCase()
     .trim();
 
+const VALID_TOOL_IDS = new Set(TOOLS_DATA.map((t) => t.id));
+const DEFAULT_FAVORITES = ['001', '009', '018', '042', '085'];
+
+const normalizeFavoriteId = (rawId: string): string | null => {
+  if (typeof rawId !== 'string') return null;
+  const trimmed = rawId.trim();
+  if (VALID_TOOL_IDS.has(trimmed)) return trimmed;
+  const legacyMatch = trimmed.match(/^tool-(\d+)$/i);
+  if (legacyMatch) {
+    const canonical = legacyMatch[1].padStart(3, '0');
+    if (VALID_TOOL_IDS.has(canonical)) return canonical;
+  }
+  return null;
+};
+
+const normalizeFavoritesList = (items: unknown): string[] => {
+  if (!Array.isArray(items)) return DEFAULT_FAVORITES;
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (typeof item === 'string') {
+      const normalized = normalizeFavoriteId(item);
+      if (normalized) seen.add(normalized);
+    }
+  }
+  return Array.from(seen);
+};
+
 export default function App() {
   const { user, setIsSyncing, setLastSyncTime, setSyncError } = useAuth();
   const isRemoteUpdateRef = useRef(false);
+  const hasInitialCloudMergeRef = useRef(false);
 
   const [activeTab, setActiveTab] = useState<'home' | 'tools' | 'library' | 'favorites' | 'history'>('home');
   const [selectedTool, setSelectedTool] = useState<AITool | null>(null);
@@ -74,11 +96,16 @@ export default function App() {
   const [isSecurityScannerOpen, setIsSecurityScannerOpen] = useState(false);
   const [isSiteBuilderOpen, setIsSiteBuilderOpen] = useState(false);
   const [isGameBuilderOpen, setIsGameBuilderOpen] = useState(false);
-  const [isUniversalScannerOpen, setIsUniversalScannerOpen] = useState(false);
-  const [universalScannerMode, setUniversalScannerMode] = useState<ScannerMode>('document');
   const [isAgenteTelaOpen, setIsAgenteTelaOpen] = useState(false);
   const [agenteTelaTab, setAgenteTelaTab] = useState<TelaTab>('guide');
   const [telaErrorCount, setTelaErrorCount] = useState(0);
+  const [isSupportAIOpen, setIsSupportAIOpen] = useState(false);
+  const [supportAIQuery, setSupportAIQuery] = useState('');
+  const [supportAIAutoSpeak, setSupportAIAutoSpeak] = useState(true);
+  const [selectedLibraryTool, setSelectedLibraryTool] = useState<LibraryAITool | null>(null);
+  const [highlightedToolIds, setHighlightedToolIds] = useState<string[]>([]);
+  const [focusToolId, setFocusToolId] = useState<string | null>(null);
+  const [focusNonce, setFocusNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleSelectTool = (tool: AITool, autoStartVoice = false) => {
@@ -86,9 +113,21 @@ export default function App() {
     setSelectedTool(tool);
   };
 
-  const openUniversalScanner = (initialMode: ScannerMode = 'document') => {
-    setUniversalScannerMode(initialMode);
-    setIsUniversalScannerOpen(true);
+  const openSupportAI = (query = '', autoSpeak = true) => {
+    setSupportAIQuery(query);
+    setSupportAIAutoSpeak(autoSpeak);
+    setIsSupportAIOpen(true);
+  };
+
+  const handleFocusCatalogTools = (toolIds: string[], primaryToolId?: string) => {
+    const cleanIds = Array.from(new Set(toolIds.filter(Boolean)));
+    setHighlightedToolIds(cleanIds);
+    setFocusToolId(primaryToolId || cleanIds[0] || null);
+    setFocusNonce((n) => n + 1);
+    setSearchQuery('');
+    if (activeTab !== 'home' && activeTab !== 'tools') {
+      setActiveTab('tools');
+    }
   };
 
   const openAgenteTela = (tab: TelaTab = 'guide') => {
@@ -96,7 +135,7 @@ export default function App() {
     setIsAgenteTelaOpen(true);
   };
 
-  // Atalhos nativos do Aplicativo Instalado (PWA Shortcuts: ?action=scanner|tools|tela|antivirus|chat)
+  // Atalhos nativos do Aplicativo Instalado (PWA Shortcuts: ?action=tools|tela|antivirus|chat)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -104,7 +143,6 @@ export default function App() {
       if (!action) return;
 
       if (action === 'tools') setActiveTab('tools');
-      else if (action === 'scanner') openUniversalScanner('document');
       else if (action === 'tela') openAgenteTela('guide');
       else if (action === 'antivirus') setIsSecurityScannerOpen(true);
       else if (action === 'chat') setIsChatOpen(true);
@@ -160,13 +198,13 @@ export default function App() {
     }
   });
 
-  // Favorites state with localStorage persistence
+  // Favorites state with localStorage persistence (canonical 3-digit tool IDs)
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('nexus_favorites');
-      return saved ? JSON.parse(saved) : ['tool-1', 'tool-9', 'tool-18', 'tool-42', 'tool-85'];
+      return saved ? normalizeFavoritesList(JSON.parse(saved)) : DEFAULT_FAVORITES;
     } catch {
-      return ['tool-1', 'tool-9', 'tool-18', 'tool-42', 'tool-85'];
+      return DEFAULT_FAVORITES;
     }
   });
 
@@ -199,8 +237,8 @@ export default function App() {
       return [
         {
           id: 'seed-1',
-          toolId: 'tool-1',
-          toolName: 'ChatNexus Core',
+          toolId: '001',
+          toolName: 'Nexus Core Chat',
           category: 'Conversacional',
           prompt: 'Resumir tendências de IA generativa para 2026',
           result: 'As principais tendências para 2026 incluem agentes autônomos multimodais e raciocínio de alta precisão.',
@@ -209,7 +247,7 @@ export default function App() {
         },
         {
           id: 'seed-2',
-          toolId: 'tool-9',
+          toolId: '008',
           toolName: 'PixelNexus Pro',
           category: 'Imagens',
           prompt: 'Render 3D de robô futurista em cidade cyberpunk neon',
@@ -219,7 +257,7 @@ export default function App() {
         },
         {
           id: 'seed-3',
-          toolId: 'tool-85',
+          toolId: '081',
           toolName: 'CleanCode Architect',
           category: 'Programação',
           prompt: 'Refatorar hook React customizado com useMemo e useCallback',
@@ -229,7 +267,7 @@ export default function App() {
         },
         {
           id: 'seed-4',
-          toolId: 'tool-42',
+          toolId: '034',
           toolName: 'NexusFin Flow',
           category: 'Financeira',
           prompt: 'Análise de fluxo de caixa projetado para SaaS B2B',
@@ -239,8 +277,8 @@ export default function App() {
         },
         {
           id: 'seed-5',
-          toolId: 'tool-93',
-          toolName: 'DailyPulse Automator',
+          toolId: '093',
+          toolName: 'FocusRoutine Designer',
           category: 'Produtividade',
           prompt: 'Gerar ata executiva e roadmap de sprint',
           result: 'Checklist de entregáveis distribuído por prioridade e metas ágeis.',
@@ -249,27 +287,27 @@ export default function App() {
         },
         {
           id: 'seed-6',
-          toolId: 'tool-18',
-          toolName: 'CineNexus 4K',
+          toolId: '018',
+          toolName: 'VideoTitle Master',
           category: 'Vídeos',
-          prompt: 'Storyboard de anúncio tech em formato 9:16 para Reels',
-          result: 'Roteiro com cortes dinâmicos de 3s e legendas contrastantes de alta conversão.',
+          prompt: 'Títulos e ganchos de anúncio tech em formato 9:16 para Reels',
+          result: 'Variações de títulos de alto CTR e retenção para vídeos curtos.',
           timestamp: new Date(now - 4.1 * oneDay).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           createdAt: now - 4.1 * oneDay,
         },
         {
           id: 'seed-7',
-          toolId: 'tool-86',
-          toolName: 'BugHunter AI',
+          toolId: '086',
+          toolName: 'GitFlow Master',
           category: 'Programação',
-          prompt: 'Auditoria de memory leak em stream SSE de evento contínuo',
-          result: 'Identificada retenção indevida de event listeners na desmontagem do componente.',
+          prompt: 'Auditoria de fluxo de branches e correção de conflitos em release',
+          result: 'Estratégia limpa de merge, hotfix e versionamento semântico aplicada.',
           timestamp: new Date(now - 5.0 * oneDay).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
           createdAt: now - 5.0 * oneDay,
         },
         {
           id: 'seed-8',
-          toolId: 'tool-10',
+          toolId: '010',
           toolName: 'StudioPortrait Master',
           category: 'Imagens',
           prompt: 'Retrato executivo corporativo para perfil profissional',
@@ -328,8 +366,23 @@ export default function App() {
     }
   }, [toolHistory]);
 
+  const buildSyncPayload = (nowIso: string): UserSyncPayload | null => {
+    if (!user) return null;
+    return {
+      userId: user.uid,
+      ...(user.email ? { email: user.email } : {}),
+      ...(user.displayName ? { displayName: user.displayName } : {}),
+      favorites,
+      toolHistory: toolHistory.slice(0, 100),
+      assistantTone,
+      speechRate,
+      updatedAt: nowIso,
+    };
+  };
+
   // 1. Real-time Firebase Firestore Sync Listener
   useEffect(() => {
+    hasInitialCloudMergeRef.current = false;
     if (!user) return;
 
     setIsSyncing(true);
@@ -339,13 +392,16 @@ export default function App() {
         setIsSyncing(false);
         if (cloudData) {
           isRemoteUpdateRef.current = true;
-          // Merge favorites
+          // Normalize favorites; merge on first connect, trust remote state on subsequent updates
           if (Array.isArray(cloudData.favorites)) {
-            setFavorites((prev) => {
-              const merged = Array.from(new Set([...cloudData.favorites, ...prev]));
-              return merged;
-            });
+            const normalizedCloud = normalizeFavoritesList(cloudData.favorites);
+            if (!hasInitialCloudMergeRef.current) {
+              setFavorites((prev) => Array.from(new Set([...normalizedCloud, ...prev])));
+            } else {
+              setFavorites(normalizedCloud);
+            }
           }
+          hasInitialCloudMergeRef.current = true;
           // Merge tool executions history
           if (Array.isArray(cloudData.toolHistory) && cloudData.toolHistory.length > 0) {
             setToolHistory((prev) => {
@@ -370,21 +426,15 @@ export default function App() {
             isRemoteUpdateRef.current = false;
           }, 400);
         } else {
+          hasInitialCloudMergeRef.current = true;
           // Initial sync push to seed the document in Firestore
           const nowIso = new Date().toISOString();
-          const initialPayload: UserSyncPayload = {
-            userId: user.uid,
-            email: user.email || undefined,
-            displayName: user.displayName || undefined,
-            favorites,
-            toolHistory: toolHistory.slice(0, 100),
-            assistantTone,
-            speechRate,
-            updatedAt: nowIso,
-          };
-          saveUserSyncData(initialPayload)
-            .then(() => setLastSyncTime(nowIso))
-            .catch((err) => console.warn('First sync setup notice:', err));
+          const initialPayload = buildSyncPayload(nowIso);
+          if (initialPayload) {
+            saveUserSyncData(initialPayload)
+              .then(() => setLastSyncTime(nowIso))
+              .catch((err) => console.warn('First sync setup notice:', err));
+          }
         }
       },
       (err) => {
@@ -404,18 +454,11 @@ export default function App() {
       try {
         setIsSyncing(true);
         const nowIso = new Date().toISOString();
-        const payload: UserSyncPayload = {
-          userId: user.uid,
-          email: user.email || undefined,
-          displayName: user.displayName || undefined,
-          favorites,
-          toolHistory: toolHistory.slice(0, 100),
-          assistantTone,
-          speechRate,
-          updatedAt: nowIso,
-        };
-        await saveUserSyncData(payload);
-        setLastSyncTime(nowIso);
+        const payload = buildSyncPayload(nowIso);
+        if (payload) {
+          await saveUserSyncData(payload);
+          setLastSyncTime(nowIso);
+        }
       } catch (err: any) {
         console.warn('Auto-sync error:', err);
       } finally {
@@ -434,27 +477,24 @@ export default function App() {
     setIsSyncing(true);
     try {
       const nowIso = new Date().toISOString();
-      const payload: UserSyncPayload = {
-        userId: user.uid,
-        email: user.email || undefined,
-        displayName: user.displayName || undefined,
-        favorites,
-        toolHistory: toolHistory.slice(0, 100),
-        assistantTone,
-        speechRate,
-        updatedAt: nowIso,
-      };
-      await saveUserSyncData(payload);
-      setLastSyncTime(nowIso);
+      const payload = buildSyncPayload(nowIso);
+      if (payload) {
+        await saveUserSyncData(payload);
+        setLastSyncTime(nowIso);
+      }
     } finally {
       setIsSyncing(false);
     }
   };
 
   const toggleFavorite = (toolId: string) => {
-    setFavorites((prev) =>
-      prev.includes(toolId) ? prev.filter((id) => id !== toolId) : [...prev, toolId]
-    );
+    const canonicalId = normalizeFavoriteId(toolId) || toolId;
+    setFavorites((prev) => {
+      const normalizedPrev = normalizeFavoritesList(prev);
+      return normalizedPrev.includes(canonicalId)
+        ? normalizedPrev.filter((id) => id !== canonicalId)
+        : [...normalizedPrev, canonicalId];
+    });
   };
 
   const handleRecordToolHistory = (tool: AITool, prompt: string, result: string) => {
@@ -571,14 +611,16 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-black text-slate-100 flex flex-col font-sans pb-28 md:pb-10 selection:bg-cyan-500/30 selection:text-cyan-200 pt-safe">
+    <div className="relative min-h-screen w-full overflow-x-clip bg-transparent text-slate-100 flex flex-col font-sans pb-28 md:pb-10 selection:bg-cyan-500/30 selection:text-cyan-200 pt-safe">
+      {/* Espaço noturno realista com estrelas brilhantes e estrelas cadentes em todo o aplicativo */}
+      <DeepSpaceStarfield />
       <AppSplashScreen />
       <AppUpdateToast />
       {/* Top Bar Header with Persistent Search */}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        favoritesCount={favorites.length}
+        favoritesCount={favoriteTools.length}
         historyCount={toolHistory.length + chatMessages.length}
         currentTone={assistantTone}
         onOpenChat={() => setIsChatOpen(true)}
@@ -590,85 +632,30 @@ export default function App() {
         totalCount={TOOLS_DATA.length}
         onManualSync={handleManualSync}
         onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
-        onOpenUniversalScanner={() => openUniversalScanner('document')}
         onOpenAgenteTela={() => openAgenteTela('guide')}
         onNavigateToPricing={handleScrollToPricing}
       />
 
       {/* Main Content Areas */}
-      <main className="flex-1">
+      <main className="relative z-10 flex-1">
         {activeTab === 'home' && (
           <div className="space-y-5 sm:space-y-9">
-            {/* Hero Section with pure black, cyan neon accents and professional human photo */}
+            {/* Hero Section with pure black, cyan neon accents and IA NEXUS showcase */}
             <HeroSection
               onSendMessage={handleSendMessage}
               onExploreTools={() => setActiveTab('tools')}
               onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
               onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
               onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
-              onOpenUniversalScanner={(mode) => openUniversalScanner(mode || 'document')}
+              onOpenSupportAI={(q, autoSpeak) => openSupportAI(q || '', autoSpeak ?? true)}
+              onSelectTool={(tool, autoVoice) => handleSelectTool(tool, autoVoice)}
+              onSelectLibraryTool={(libTool) => setSelectedLibraryTool(libTool)}
+              onHighlightCatalogTools={handleFocusCatalogTools}
               isSending={isSendingChat}
               currentTone={assistantTone}
+              speechRate={speechRate}
               onOpenSettings={() => setIsSettingsOpen(true)}
             />
-
-            {/* Universal Document, Object & QR Scanner Feature Banner (Compact) */}
-            <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#03070d] via-[#050b14] to-black border border-[#00e5ff]/55 p-3.5 sm:p-5 shadow-[0_0_24px_rgba(0,229,255,0.16)]">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  <div className="space-y-1 max-w-xl">
-                    <div className="flex items-center gap-1.5 text-[#00e5ff] text-[11px] font-semibold">
-                      <ScanLine className="w-3.5 h-3.5 shrink-0" />
-                      <span>Câmera ao Vivo · OCR · Visão IA</span>
-                    </div>
-                    <h3 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight">
-                      Scanner Universal de Documentos, Objetos e QR
-                    </h3>
-                    <p className="text-[11px] sm:text-xs text-slate-300 leading-snug">
-                      Extraia texto de documentos, identifique objetos pela câmera e leia QR Codes na hora.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-1.5 sm:gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        feedback.feedback('launch');
-                        openUniversalScanner('document');
-                      }}
-                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#00e5ff] hover:bg-cyan-300 text-black font-extrabold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 shadow-[0_0_16px_rgba(0,229,255,0.35)] active:scale-95 transition-all min-w-0"
-                    >
-                      <FileText className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">Documentos</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        feedback.feedback('launch');
-                        openUniversalScanner('object');
-                      }}
-                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 active:scale-95 transition-all min-w-0"
-                    >
-                      <Box className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">Objetos</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        feedback.feedback('launch');
-                        openUniversalScanner('qr');
-                      }}
-                      className="min-h-[38px] px-2 sm:px-3.5 py-2 rounded-xl bg-[#050b14] hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/60 font-bold text-[11px] sm:text-xs flex items-center justify-center gap-1 sm:gap-1.5 active:scale-95 transition-all min-w-0"
-                    >
-                      <QrCode className="w-3.5 h-3.5 shrink-0" />
-                      <span className="truncate">QR Code</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </section>
 
             {/* 16 Categories Overview Strip */}
             <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-4">
@@ -705,7 +692,7 @@ export default function App() {
                         setSearchQuery(cat);
                         setActiveTab('tools');
                       }}
-                      className="text-center p-3 bg-[#050a11] hover:bg-[#081422] border border-cyan-950/90 hover:border-[#00e5ff] rounded-[26px] transition-all duration-200 group cursor-pointer flex flex-col items-center justify-between gap-2 shadow-sm hover:shadow-[0_0_22px_rgba(0,229,255,0.22)] hover:-translate-y-0.5"
+                      className="text-center p-3 bg-[#040c18]/56 hover:bg-[#081c30]/74 backdrop-blur-md border border-cyan-500/25 hover:border-[#00e5ff] rounded-[26px] transition-all duration-200 group cursor-pointer flex flex-col items-center justify-between gap-2 shadow-[0_4px_18px_rgba(0,0,0,0.45)] hover:shadow-[0_0_24px_rgba(0,229,255,0.28)] hover:-translate-y-0.5"
                     >
                       <div className="w-full flex items-center justify-between text-[10px]">
                         <span className="font-mono text-[#00e5ff] font-bold">
@@ -716,16 +703,14 @@ export default function App() {
                         </span>
                       </div>
 
-                      {/* Exclusive Category Robot Photo */}
-                      <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#00e5ff]/60 group-hover:border-[#00e5ff] bg-black shadow-[0_0_16px_rgba(0,229,255,0.25)] group-hover:shadow-[0_0_22px_rgba(0,229,255,0.48)] transition-all duration-300">
-                        <img
-                          src={catRobotPhoto}
-                          alt={`Robô Categoria ${cat}`}
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
-                        />
-                      </div>
+                      {/* Exclusive Category Robot Photo with Colored Blinking Eyes */}
+                      <BlinkingRobotAvatar
+                        src={catRobotPhoto}
+                        alt={`Robô Categoria ${cat}`}
+                        colorIndex={idx}
+                        className="w-14 h-14"
+                        imgClassName="object-cover object-top"
+                      />
 
                       <div className="w-full">
                         <h4 className="text-xs font-bold text-white group-hover:text-[#00e5ff] transition-colors line-clamp-1">
@@ -757,7 +742,7 @@ export default function App() {
 
             {/* Featured AI Library Gateway Banner */}
             <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#03070d] via-[#050b14] to-black border border-[#00e5ff]/60 p-5 sm:p-7 shadow-[0_0_35px_rgba(0,229,255,0.2)]">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#030b17]/72 via-[#051224]/65 to-[#020812]/72 backdrop-blur-md border border-[#00e5ff]/55 p-5 sm:p-7 shadow-[0_0_35px_rgba(0,229,255,0.2)]">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
                   <div className="space-y-2 max-w-2xl">
                     <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-950/80 border border-[#00e5ff]/50 text-[#00e5ff] text-[11px] font-mono font-bold">
@@ -770,7 +755,7 @@ export default function App() {
                         100 IAs
                       </span>
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed">
                       Catálogo definitivo com as 100 maiores ferramentas de IA do mercado mundial, distribuídas em 10 categorias com 10 ferramentas por seção, links oficiais e informações reais de preços.
                     </p>
                   </div>
@@ -781,7 +766,7 @@ export default function App() {
                       feedback.feedback('launch');
                       setActiveTab('library');
                     }}
-                    className="px-5 py-3 rounded-xl bg-[#00e5ff] hover:bg-[#38bdf8] text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,229,255,0.4)] active:scale-95 transition-all shrink-0"
+                    className="nexus-btn-sheen px-5 py-3 rounded-xl bg-[#00e5ff] hover:bg-[#38bdf8] text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_0_22px_rgba(0,229,255,0.45)] active:scale-95 transition-all shrink-0"
                   >
                     <BookOpen className="w-4 h-4 text-black" />
                     <span>Explorar Biblioteca (100 IAs)</span>
@@ -826,7 +811,7 @@ export default function App() {
                         feedback.feedback('launch');
                         setSelectedTool(tool);
                       }}
-                      className="group p-3.5 bg-[#050a11] hover:bg-[#081422] border border-cyan-950/90 hover:border-[#00e5ff] rounded-[28px] flex flex-col items-center text-center justify-between transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_0_22px_rgba(0,229,255,0.22)]"
+                      className="group p-3.5 bg-[#040c18]/56 hover:bg-[#081c30]/74 backdrop-blur-md border border-cyan-500/25 hover:border-[#00e5ff] rounded-[28px] flex flex-col items-center text-center justify-between transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(0,229,255,0.28)]"
                     >
                       <div className="w-full flex items-center justify-between text-[10px] mb-1.5">
                         <span className="font-mono text-[#00e5ff] font-bold">
@@ -836,16 +821,14 @@ export default function App() {
                       </div>
 
                       <div className="relative mb-2.5">
-                        <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#00e5ff]/60 group-hover:border-[#00e5ff] bg-black shadow-[0_0_16px_rgba(0,229,255,0.25)] transition-all">
-                          <img
-                            src={robotPhoto}
-                            alt={`Robô IA ${tool.name}`}
-                            referrerPolicy="no-referrer"
-                            loading="lazy"
-                            className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
-                          />
-                        </div>
-                        <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-black border border-[#00e5ff]/70 flex items-center justify-center text-[#00e5ff]">
+                        <BlinkingRobotAvatar
+                          src={robotPhoto}
+                          alt={`Robô IA ${tool.name}`}
+                          colorIndex={tool.number}
+                          className="w-16 h-16"
+                          imgClassName="object-cover object-top"
+                        />
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-black border border-[#00e5ff]/70 flex items-center justify-center text-[#00e5ff] z-20">
                           <IconRenderer name={tool.icon} className="w-3 h-3" />
                         </div>
                       </div>
@@ -902,6 +885,13 @@ export default function App() {
                 searchQuery={searchQuery}
                 onSearchChange={handleSearchChange}
                 onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+                highlightedToolIds={highlightedToolIds}
+                focusToolId={focusToolId}
+                focusNonce={focusNonce}
+                onClearHighlights={() => {
+                  setHighlightedToolIds([]);
+                  setFocusToolId(null);
+                }}
               />
             </div>
 
@@ -924,6 +914,13 @@ export default function App() {
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
             onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+            highlightedToolIds={highlightedToolIds}
+            focusToolId={focusToolId}
+            focusNonce={focusNonce}
+            onClearHighlights={() => {
+              setHighlightedToolIds([]);
+              setFocusToolId(null);
+            }}
           />
         )}
 
@@ -971,7 +968,9 @@ export default function App() {
       {isSecurityScannerOpen && (
         <SecurityScannerModal
           isOpen={isSecurityScannerOpen}
-          onClose={() => setIsSecurityScannerOpen(false)}
+          onClose={() => {
+            setIsSecurityScannerOpen(false);
+          }}
           speechRate={speechRate}
           onRecordHistory={(toolName, url, reportSummary) => {
             const scannerTool = TOOLS_DATA.find((t) => t.id === '079') || TOOLS_DATA[78];
@@ -1018,27 +1017,6 @@ export default function App() {
         />
       )}
 
-      {/* Universal Document, Object & QR Scanner Modal */}
-      {isUniversalScannerOpen && (
-        <UniversalScannerModal
-          isOpen={isUniversalScannerOpen}
-          onClose={() => setIsUniversalScannerOpen(false)}
-          initialMode={universalScannerMode}
-          speechRate={speechRate}
-          onCheckLinkSecurity={() => setIsSecurityScannerOpen(true)}
-          onRecordHistory={(toolName, promptSummary, scanSummary) => {
-            const baseTool =
-              TOOLS_DATA.find((t) => t.category === 'Produtividade' || t.category === 'Imagens') ||
-              TOOLS_DATA[0];
-            handleRecordToolHistory(
-              { ...baseTool, name: toolName },
-              promptSummary,
-              scanSummary
-            );
-          }}
-        />
-      )}
-
       {/* Virtual Assistant Conversational Chat Modal/Drawer */}
       {isChatOpen && (
         <ChatModalOrDrawer
@@ -1053,6 +1031,7 @@ export default function App() {
           onOpenSettings={() => setIsSettingsOpen(true)}
           onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
           onNavigateToPricing={handleScrollToPricing}
+          onHighlightCatalogTools={handleFocusCatalogTools}
         />
       )}
 
@@ -1091,6 +1070,39 @@ export default function App() {
         />
       )}
 
+      {/* IA de Suporte Universal — Ensina tudo, pesquisa por voz e conecta em todas as IAs */}
+      {isSupportAIOpen && (
+        <SupportAIModal
+          isOpen={isSupportAIOpen}
+          onClose={() => setIsSupportAIOpen(false)}
+          initialQuery={supportAIQuery}
+          autoSpeakInitial={supportAIAutoSpeak}
+          speechRate={speechRate}
+          onSelectTool={(tool, autoVoice) => handleSelectTool(tool, autoVoice)}
+          onSelectLibraryTool={(libTool) => setSelectedLibraryTool(libTool)}
+          onHighlightCatalogTools={handleFocusCatalogTools}
+          onOpenLibrary={() => setActiveTab('library')}
+          onOpenToolsCatalog={(query) => {
+            if (query) setSearchQuery(query);
+            setActiveTab('tools');
+          }}
+          onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
+          onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
+          onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+          onOpenChat={() => setIsChatOpen(true)}
+          onOpenAgenteTela={() => openAgenteTela('guide')}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+        />
+      )}
+
+      {/* Quick Detail Modal for any Library AI opened from IA de Suporte */}
+      {selectedLibraryTool && (
+        <AILibraryDetailModal
+          tool={selectedLibraryTool}
+          onClose={() => setSelectedLibraryTool(null)}
+        />
+      )}
+
       {/* Agente Tela — Guia Interativo, Manutenção Diária e Correção de Erros */}
       {isAgenteTelaOpen && (
         <AgenteTelaModal
@@ -1098,7 +1110,6 @@ export default function App() {
           onClose={() => setIsAgenteTelaOpen(false)}
           initialTab={agenteTelaTab}
           onNavigateTab={(tab) => setActiveTab(tab)}
-          onOpenScanner={(mode) => openUniversalScanner(mode || 'document')}
           onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
           onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
           onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
@@ -1120,7 +1131,7 @@ export default function App() {
           feedback.feedback('launch');
           openAgenteTela(telaErrorCount > 0 ? 'maintenance' : 'guide');
         }}
-        className="fixed bottom-[74px] md:bottom-6 right-3 md:right-4 z-40 group flex items-center gap-2 p-1 md:pl-1.5 md:pr-4 md:py-1.5 rounded-full bg-black/95 hover:bg-[#051422] border-2 border-[#00e5ff] shadow-[0_0_22px_rgba(0,229,255,0.45)] hover:shadow-[0_0_34px_rgba(0,229,255,0.7)] transition-all duration-200 active:scale-95"
+        className="fixed bottom-[80px] md:bottom-6 right-3 md:right-4 z-40 group flex items-center gap-2 p-1 md:pl-1.5 md:pr-4 md:py-1.5 rounded-full bg-[#030916]/85 backdrop-blur-md hover:bg-[#051422] border-2 border-[#00e5ff] shadow-[0_0_22px_rgba(0,229,255,0.45)] hover:shadow-[0_0_34px_rgba(0,229,255,0.7)] transition-all duration-200 active:scale-95"
         aria-label="Abrir Agente Tela — Guia do Aplicativo e Manutenção Diária"
         title="Agente Tela — Ajuda & Manutenção"
       >
@@ -1131,18 +1142,13 @@ export default function App() {
             referrerPolicy="no-referrer"
             className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
           />
-          {telaErrorCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-mono font-bold flex items-center justify-center">
-              {telaErrorCount}
-            </span>
-          )}
         </div>
         <div className="hidden md:block text-left leading-tight">
           <div className="text-xs font-black text-white group-hover:text-[#00e5ff] transition-colors">
             Agente Tela
           </div>
           <div className="text-[10px] text-[#00e5ff] font-semibold">
-            {telaErrorCount > 0 ? 'Corrigir Erros' : 'Ajuda & Manutenção'}
+            Ajuda & Manutenção
           </div>
         </div>
       </button>
@@ -1154,12 +1160,12 @@ export default function App() {
       <MobileBottomNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        favoritesCount={favorites.length}
+        favoritesCount={favoriteTools.length}
         onOpenChat={() => setIsChatOpen(true)}
       />
 
       {/* Quiet Professional Footer with Quick Action Buttons */}
-      <footer className="mt-16 border-t border-cyan-950/60 bg-black/60 px-4 sm:px-6 lg:px-8 py-8 text-xs text-slate-500">
+      <footer className="relative z-10 mt-16 border-t border-cyan-950/60 bg-[#020612]/60 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-8 text-xs text-slate-500">
         <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <button
@@ -1212,16 +1218,6 @@ export default function App() {
               className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 font-semibold transition-all"
             >
               Criador de Jogos HTML5
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                feedback.feedback('launch');
-                openUniversalScanner('document');
-              }}
-              className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 font-semibold transition-all"
-            >
-              Scanner Docs & Objetos
             </button>
             <button
               type="button"

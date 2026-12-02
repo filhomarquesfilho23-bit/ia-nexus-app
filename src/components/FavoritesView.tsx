@@ -4,6 +4,7 @@ import { IconRenderer } from './IconRenderer';
 import { Heart, Zap, ArrowUpRight, Sparkles, ArrowLeft, Mic } from 'lucide-react';
 import { feedback } from '../utils/feedback';
 import { getToolRobotImage } from '../utils/robotAvatars';
+import { BlinkingRobotAvatar } from './BlinkingRobotAvatar';
 
 interface FavoritesViewProps {
   favoriteTools: AITool[];
@@ -117,18 +118,16 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
                   </button>
                 </div>
 
-                {/* Circular Robot Photo */}
+                {/* Circular Robot Photo with Colored Blinking Eyes */}
                 <div className="relative mb-2.5">
-                  <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-2 border-[#00e5ff]/60 group-hover:border-[#00e5ff] bg-black shadow-[0_0_16px_rgba(0,229,255,0.28)] transition-all duration-300">
-                    <img
-                      src={robotPhoto}
-                      alt={`Robô IA ${tool.name}`}
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
-                    />
-                  </div>
-                  <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-black border border-[#00e5ff]/70 flex items-center justify-center text-[#00e5ff]">
+                  <BlinkingRobotAvatar
+                    src={robotPhoto}
+                    alt={`Robô IA ${tool.name}`}
+                    colorIndex={tool.number}
+                    className="w-16 h-16 sm:w-[72px] sm:h-[72px]"
+                    imgClassName="object-cover object-top"
+                  />
+                  <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-black border border-[#00e5ff]/70 flex items-center justify-center text-[#00e5ff] z-20">
                     <IconRenderer name={tool.icon} className="w-3 h-3" />
                   </div>
                 </div>

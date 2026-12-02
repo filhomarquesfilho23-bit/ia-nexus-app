@@ -13,7 +13,6 @@ import {
   VolumeX,
   Send,
   ArrowRight,
-  ScanLine,
   Globe,
   Gamepad2,
   Grid,
@@ -49,7 +48,6 @@ interface AgenteTelaModalProps {
   onClose: () => void;
   initialTab?: TelaTab;
   onNavigateTab: (tab: 'home' | 'tools' | 'library' | 'favorites' | 'history') => void;
-  onOpenScanner: (mode?: 'document' | 'object' | 'qr') => void;
   onOpenSiteBuilder: () => void;
   onOpenGameBuilder: () => void;
   onOpenSecurityScanner: () => void;
@@ -72,7 +70,6 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
   onClose,
   initialTab = 'guide',
   onNavigateTab,
-  onOpenScanner,
   onOpenSiteBuilder,
   onOpenGameBuilder,
   onOpenSecurityScanner,
@@ -247,26 +244,11 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
     {
       id: 'lesson-2',
       step: '02',
-      title: 'Escanear Documentos, Objetos e QR Codes',
-      summary:
-        'Use o Scanner Universal para fotografar ou enviar documentos (extrai o texto em português e melhora a nitidez), identificar objetos pela câmera ou ler QR Codes.',
-      narration:
-        'Passo 2: Abra o Scanner Universal. Escolha entre Documentos para ler textos de papéis e comprovantes, Objetos para identificar qualquer coisa pela foto, ou QR Code para leitura automática pela câmera.',
-      actionLabel: 'Abrir Scanner Agora',
-      icon: ScanLine,
-      onAction: () => {
-        onClose();
-        onOpenScanner('document');
-      },
-    },
-    {
-      id: 'lesson-3',
-      step: '03',
       title: 'Explorar a Biblioteca com 100 IAs do Mercado',
       summary:
         'Acesse a aba Biblioteca de IAs para pesquisar, filtrar por categoria ou preço, ver detalhes e abrir links oficiais das 100 principais inteligências artificiais do mundo.',
       narration:
-        'Passo 3: Na aba Biblioteca de IAs você encontra 100 inteligências artificiais famosas divididas em 10 categorias, com filtros de preço gratuito ou pago, pesquisa rápida e links oficiais.',
+        'Passo 2: Na aba Biblioteca de IAs você encontra 100 inteligências artificiais famosas divididas em 10 categorias, com filtros de preço gratuito ou pago, pesquisa rápida e links oficiais.',
       actionLabel: 'Ir para Biblioteca',
       icon: BookOpen,
       onAction: () => {
@@ -275,13 +257,13 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
       },
     },
     {
-      id: 'lesson-4',
-      step: '04',
+      id: 'lesson-3',
+      step: '03',
       title: 'Criar Sites HTML e Jogos HTML5 Grátis',
       summary:
         'Descreva o nome e a ideia do seu site ou jogo no Criador de Sites IA ou no Criador de Jogos HTML5. O app gera o código pronto para visualizar, jogar e baixar.',
       narration:
-        'Passo 4: Com o Criador de Sites e o Criador de Jogos, basta escrever sua ideia em português e clicar em gerar. Você pode testar ao vivo na tela e baixar o arquivo pronto.',
+        'Passo 3: Com o Criador de Sites e o Criador de Jogos, basta escrever sua ideia em português e clicar em gerar. Você pode testar ao vivo na tela e baixar o arquivo pronto.',
       actionLabel: 'Abrir Criador de Sites',
       icon: Globe,
       onAction: () => {
@@ -290,13 +272,13 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
       },
     },
     {
-      id: 'lesson-5',
-      step: '05',
+      id: 'lesson-4',
+      step: '04',
       title: 'Criar Jogos HTML5 Jogáveis na Hora',
       summary:
         'Escolha um gênero e dificuldade no Criador de Jogos HTML5 para gerar jogos completos jogáveis no celular e computador sem instalar nada.',
       narration:
-        'Passo 5: No Criador de Jogos HTML5, escolha o gênero do jogo, escreva sua ideia e jogue imediatamente no navegador ou baixe o arquivo HTML.',
+        'Passo 4: No Criador de Jogos HTML5, escolha o gênero do jogo, escreva sua ideia e jogue imediatamente no navegador ou baixe o arquivo HTML.',
       actionLabel: 'Abrir Criador de Jogos',
       icon: Gamepad2,
       onAction: () => {
@@ -305,13 +287,13 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
       },
     },
     {
-      id: 'lesson-6',
-      step: '06',
+      id: 'lesson-5',
+      step: '05',
       title: 'Proteger Links com o AI Antivírus (#079)',
       summary:
         'Recebeu um link suspeito? Cole no AI Antivírus (#079) para verificar golpes, phishing, domínio e nível de risco antes de clicar.',
       narration:
-        'Passo 6: Sempre que tiver dúvida sobre um link recebido por mensagem, abra o AI Antivírus 079, cole o endereço e faça a análise de segurança antes de acessar.',
+        'Passo 5: Sempre que tiver dúvida sobre um link recebido por mensagem, abra o AI Antivírus 079, cole o endereço e faça a análise de segurança antes de acessar.',
       actionLabel: 'Abrir AI Antivírus',
       icon: ShieldCheck,
       onAction: () => {
@@ -322,7 +304,7 @@ export const AgenteTelaModal: React.FC<AgenteTelaModalProps> = ({
   ];
 
   const quickQuestions = [
-    'Como escaneio um documento e copio o texto?',
+    'Como usar os 4 botões rápidos de pesquisa e criação?',
     'Como instalar o IA NEXUS como aplicativo no celular?',
     'Como funciona a manutenção diária automática?',
     'O que fazer se alguma página travar ou der erro?',

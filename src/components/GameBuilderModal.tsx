@@ -21,6 +21,7 @@ import { useSpeechRecognition } from '../utils/useSpeechRecognition';
 import { speakAsNexus, stopNexusSpeech, isSpeechSynthesisSupported } from '../utils/nexusVoice';
 import { MicrophonePermissionModal } from './MicrophonePermissionModal';
 import { MicErrorNotice } from './MicErrorNotice';
+import { copyTextSafely } from '../utils/clipboard';
 
 interface GameBuilderModalProps {
   isOpen: boolean;
@@ -172,9 +173,12 @@ export const GameBuilderModal: React.FC<GameBuilderModalProps> = ({
   const handleCopyCode = () => {
     if (!generatedHtml) return;
     feedback.feedback('click');
-    navigator.clipboard.writeText(generatedHtml);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    void copyTextSafely(generatedHtml).then((ok) => {
+      if (ok) {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }
+    });
   };
 
   const handleDownloadGame = () => {

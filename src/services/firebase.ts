@@ -72,6 +72,22 @@ export const logOutUser = async (): Promise<void> => {
   }
 };
 
+function stripUndefinedDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (value && typeof value === 'object') {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+      if (val !== undefined) {
+        cleaned[key] = stripUndefinedDeep(val);
+      }
+    }
+    return cleaned as T;
+  }
+  return value;
+}
+
 /**
  * Save user synchronization state to Firestore
  */
@@ -81,7 +97,8 @@ export const saveUserSyncData = async (data: UserSyncPayload): Promise<void> => 
   }
   try {
     const docRef = doc(db, 'users', data.userId, 'sync', 'data');
-    await setDoc(docRef, data, { merge: true });
+    const cleanPayload = stripUndefinedDeep(data);
+    await setDoc(docRef, cleanPayload, { merge: true });
   } catch (error) {
     console.error('Erro ao salvar dados de sincronização no Firestore:', error);
     throw error;

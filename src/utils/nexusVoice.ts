@@ -48,7 +48,35 @@ export function stripMarkdownForSpeech(rawText: string, maxChars = 700): string 
   return clean;
 }
 
+let activeUtterance: SpeechSynthesisUtterance | null = null;
+let speakTimer: number | null = null;
+
+/**
+ * Desbloqueia a síntese de voz em celulares Android/iOS dentro do toque do usuário.
+ */
+export function unlockNexusVoice(): void {
+  if (!isSpeechSynthesisSupported()) return;
+  try {
+    window.speechSynthesis.getVoices();
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
+    const silent = new SpeechSynthesisUtterance(' ');
+    silent.lang = 'pt-BR';
+    silent.volume = 0;
+    silent.rate = 10;
+    window.speechSynthesis.speak(silent);
+  } catch {
+    // Ignora caso o navegador não permita desbloqueio silencioso
+  }
+}
+
 export function stopNexusSpeech(): void {
+  if (speakTimer !== null && typeof window !== 'undefined') {
+    window.clearTimeout(speakTimer);
+    speakTimer = null;
+  }
+  activeUtterance = null;
   if (!isSpeechSynthesisSupported()) return;
   try {
     window.speechSynthesis.cancel();
@@ -72,28 +100,65 @@ export function speakAsNexus(text: string, options?: SpeakOptions): boolean {
   if (!cleanText) return false;
 
   try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(cleanText);
-    utterance.lang = 'pt-BR';
-    utterance.rate = options?.rate ?? 1.04;
-    utterance.pitch = options?.pitch ?? 1.0;
-
-    // Seleciona a melhor voz pt-BR disponível no dispositivo
-    const voices = window.speechSynthesis.getVoices();
-    const ptVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'pt-br' && /google|microsoft|luciana|francisca|maria/i.test(v.name)) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('pt-br')) ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('pt'));
-
-    if (ptVoice) {
-      utterance.voice = ptVoice;
+    if (speakTimer !== null) {
+      window.clearTimeout(speakTimer);
+      speakTimer = null;
     }
 
-    utterance.onstart = () => options?.onStart?.();
-    utterance.onend = () => options?.onEnd?.();
-    utterance.onerror = () => options?.onEnd?.();
+    const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+    if (wasBusy) {
+      window.speechSynthesis.cancel();
+    }
 
-    window.speechSynthesis.speak(utterance);
+    const startNow = () => {
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        const utterance = new SpeechSynthesisUtterance(cleanText);
+        utterance.lang = 'pt-BR';
+        utterance.volume = 1;
+        utterance.rate = options?.rate ?? 1.02;
+        utterance.pitch = options?.pitch ?? 1.0;
+
+        // Seleciona a melhor voz pt-BR disponível no dispositivo
+        const voices = window.speechSynthesis.getVoices();
+        const ptVoice =
+          voices.find((v) => v.lang.toLowerCase() === 'pt-br' && /google|microsoft|luciana|francisca|maria/i.test(v.name)) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('pt-br')) ||
+          voices.find((v) => v.lang.toLowerCase().startsWith('pt'));
+
+        if (ptVoice) {
+          utterance.voice = ptVoice;
+        }
+
+        activeUtterance = utterance;
+        utterance.onstart = () => options?.onStart?.();
+        utterance.onend = () => {
+          if (activeUtterance === utterance) activeUtterance = null;
+          options?.onEnd?.();
+        };
+        utterance.onerror = () => {
+          if (activeUtterance === utterance) activeUtterance = null;
+          options?.onEnd?.();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        options?.onEnd?.();
+      }
+    };
+
+    // No Chrome Android, aguardar 50ms após cancel() evita que a nova fala seja descartada
+    if (wasBusy) {
+      speakTimer = window.setTimeout(() => {
+        speakTimer = null;
+        startNow();
+      }, 50);
+    } else {
+      startNow();
+    }
+
     return true;
   } catch {
     options?.onEnd?.();

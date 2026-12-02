@@ -65,7 +65,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
       try {
         await navigator.share({
           title: 'IA NEXUS — Aplicativo de Inteligência Artificial',
-          text: 'Baixe e instale o aplicativo IA NEXUS no seu celular ou computador: 100 ferramentas de IA, voz Nexus, Scanner Universal e Agente Tela.',
+          text: 'Baixe e instale o aplicativo IA NEXUS no seu celular ou computador: 100 ferramentas de IA, voz Nexus e Agente Tela.',
           url: appUrl,
         });
         return;

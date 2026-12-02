@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Heart, History, Sparkles, Volume2, VolumeX, Sliders, Search, X, HelpCircle, User as UserIcon, Mic, MicOff, AlertCircle, BookOpen, ScanLine } from 'lucide-react';
+import { Bot, Heart, History, Sparkles, Volume2, VolumeX, Sliders, Search, X, HelpCircle, User as UserIcon, Mic, MicOff, AlertCircle, BookOpen } from 'lucide-react';
 import { feedback } from '../utils/feedback';
 import { AssistantTone } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -27,7 +27,6 @@ interface HeaderProps {
   totalCount?: number;
   onManualSync?: () => Promise<void>;
   onOpenSecurityScanner?: () => void;
-  onOpenUniversalScanner?: () => void;
   onOpenAgenteTela?: () => void;
   onNavigateToPricing?: () => void;
 }
@@ -47,7 +46,6 @@ export const Header: React.FC<HeaderProps> = ({
   totalCount = 100,
   onManualSync,
   onOpenSecurityScanner,
-  onOpenUniversalScanner,
   onOpenAgenteTela,
   onNavigateToPricing,
 }) => {
@@ -144,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-black/95 backdrop-blur-md border-b border-cyan-950/80 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 transition-colors">
+    <header className="sticky top-0 z-30 bg-[#020612]/72 backdrop-blur-md border-b border-cyan-950/70 px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3 transition-colors">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           {/* Zone 1: Brand wordmark */}
@@ -405,22 +403,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
-
-            {onOpenUniversalScanner && (
-              <button
-                type="button"
-                onClick={() => {
-                  feedback.feedback('launch');
-                  onOpenUniversalScanner();
-                }}
-                className="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 text-xs font-bold text-[#00e5ff] bg-[#050b14] hover:bg-[#00e5ff] hover:text-black border border-[#00e5ff]/60 rounded-lg shadow-[0_0_12px_rgba(0,229,255,0.22)] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
-                title="Abrir Scanner de Documentos, Objetos e QR Code"
-                aria-label="Abrir Scanner de Documentos e Objetos"
-              >
-                <ScanLine className="w-4 h-4 shrink-0" />
-                <span className="hidden md:inline">Scanner</span>
-              </button>
-            )}
 
             {onOpenAgenteTela && (
               <button

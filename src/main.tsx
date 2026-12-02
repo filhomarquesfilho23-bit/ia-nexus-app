@@ -20,18 +20,39 @@ if (typeof window !== 'undefined') {
   });
 }
 
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    window.dispatchEvent(new CustomEvent('nexus:pwa-update-available'));
-  },
-  onOfflineReady() {
-    window.dispatchEvent(new CustomEvent('nexus:pwa-offline-ready'));
-  },
-});
-
 if (typeof window !== 'undefined') {
-  window.__nexusUpdateSW = updateSW;
+  if (import.meta.env.PROD) {
+    try {
+      const updateSW = registerSW({
+        immediate: true,
+        onNeedRefresh() {
+          window.dispatchEvent(new CustomEvent('nexus:pwa-update-available'));
+        },
+        onOfflineReady() {
+          window.dispatchEvent(new CustomEvent('nexus:pwa-offline-ready'));
+        },
+        onRegisterError() {
+          // Silently ignore SW registration restrictions in sandboxed/iframe contexts
+        },
+      });
+      window.__nexusUpdateSW = updateSW;
+    } catch {
+      // Ignore SW initialization errors in restricted environments
+    }
+  } else if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => {
+        registrations.forEach((reg) => {
+          const scriptUrl =
+            reg.active?.scriptURL || reg.installing?.scriptURL || reg.waiting?.scriptURL || '';
+          if (scriptUrl.includes('dev-sw')) {
+            reg.unregister().catch(() => {});
+          }
+        });
+      })
+      .catch(() => {});
+  }
 }
 
 createRoot(document.getElementById('root')!).render(

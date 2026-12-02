@@ -17,6 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { feedback } from '../utils/feedback';
+import nexusAppIconImg from '../assets/images/nexus_app_icon_1796155222266.jpg';
 
 interface QuickGuideModalProps {
   isOpen: boolean;
@@ -200,9 +201,9 @@ export const QuickGuideModal: React.FC<QuickGuideModalProps> = ({
             <div className="flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-xl overflow-hidden border border-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.5)] shrink-0">
                 <img
-                  src="/src/assets/images/nexus_project_showcase_1796064628901.jpg"
-                  alt="Projeto IA NEXUS"
-                  className="w-full h-full object-cover"
+                  src={nexusAppIconImg}
+                  alt="Robô IA NEXUS"
+                  className="w-full h-full object-cover object-center"
                   referrerPolicy="no-referrer"
                 />
               </div>
