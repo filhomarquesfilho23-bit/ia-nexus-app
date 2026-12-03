@@ -33,8 +33,8 @@ async function fetchPollinationsText(prompt: string, timeoutMs = 25000): Promise
     }
 
     const text = (await response.text()).trim();
-    if (!text) {
-      throw new Error('Pollinations empty response');
+    if (!text || /^<!doctype html|^<html[\s>]/i.test(text)) {
+      throw new Error('Pollinations invalid response');
     }
     return text;
   } finally {
@@ -44,6 +44,7 @@ async function fetchPollinationsText(prompt: string, timeoutMs = 25000): Promise
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '10mb' }));
@@ -403,6 +404,13 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-store');
     const clientIp = req.ip || 'unknown';
     const now = Date.now();
+    if (vipAttemptsByIp.size > 500) {
+      for (const [ip, entry] of vipAttemptsByIp.entries()) {
+        if (entry.resetAt <= now) {
+          vipAttemptsByIp.delete(ip);
+        }
+      }
+    }
     const bucket = vipAttemptsByIp.get(clientIp);
     if (bucket && bucket.resetAt > now && bucket.count >= 20) {
       return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });

@@ -232,7 +232,8 @@ export default function App() {
   const [speechRate, setSpeechRate] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('nexus_speech_rate');
-      return saved ? parseFloat(saved) : 1.0;
+      const parsed = saved ? parseFloat(saved) : 1.0;
+      return Number.isFinite(parsed) && parsed >= 0.5 && parsed <= 2.0 ? parsed : 1.0;
     } catch {
       return 1.0;
     }
@@ -1104,6 +1105,8 @@ export default function App() {
           onSaveSpeechRate={(newRate) => setSpeechRate(newRate)}
           onOpenQuickGuide={() => setIsQuickGuideOpen(true)}
           onManualSync={handleManualSync}
+          isVip={isVip}
+          onOpenVipModal={() => setIsVipPaywallOpen(true)}
         />
       )}
 

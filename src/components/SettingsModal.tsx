@@ -1,12 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AssistantTone } from '../types';
 import { feedback } from '../utils/feedback';
+import {
+  speakAsNexus,
+  stopNexusSpeech,
+  unlockNexusVoice,
+  isSpeechSynthesisSupported,
+} from '../utils/nexusVoice';
 import { useAuth } from '../context/AuthContext';
 import {
   X,
   Sliders,
   Sparkles,
   Volume2,
+  VolumeX,
   Check,
   Smartphone,
   RotateCcw,
@@ -21,6 +28,8 @@ import {
   LogOut,
   ShieldCheck,
   User as UserIcon,
+  Vibrate,
+  Crown,
 } from 'lucide-react';
 import nexusSettingsRobotImg from '../assets/images/nexus_settings_robot_1796157947841.jpg';
 
@@ -33,6 +42,8 @@ interface SettingsModalProps {
   onSaveSpeechRate: (rate: number) => void;
   onOpenQuickGuide?: () => void;
   onManualSync?: () => Promise<void>;
+  isVip?: boolean;
+  onOpenVipModal?: () => void;
 }
 
 interface ToneOptionConfig {
@@ -96,6 +107,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onSaveSpeechRate,
   onOpenQuickGuide,
   onManualSync,
+  isVip = false,
+  onOpenVipModal,
 }) => {
   const {
     user,
@@ -109,27 +122,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const [selectedTone, setSelectedTone] = useState<AssistantTone>(currentTone);
   const [selectedRate, setSelectedRate] = useState<number>(speechRate);
-  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => feedback.isSoundEnabled());
+  const [hapticsEnabled, setHapticsEnabled] = useState<boolean>(() => feedback.isHapticsEnabled());
+  const [speakingToneId, setSpeakingToneId] = useState<AssistantTone | null>(null);
   const [saveToast, setSaveToast] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setSelectedTone(currentTone);
       setSelectedRate(speechRate);
-    } else if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
+      setSoundEnabled(feedback.isSoundEnabled());
+      setHapticsEnabled(feedback.isHapticsEnabled());
+      setSaveToast(false);
+    } else {
+      stopNexusSpeech();
+      setSpeakingToneId(null);
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
     }
     return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      stopNexusSpeech();
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
       }
     };
   }, [isOpen, currentTone, speechRate]);
 
   if (!isOpen) return null;
+
+  const showTimedSyncToast = (msg: string, ms = 3000) => {
+    setSyncToast(msg);
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setSyncToast(null);
+      toastTimerRef.current = null;
+    }, ms);
+  };
 
   const handleGoogleLogin = async () => {
     try {
@@ -137,8 +178,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setIsAuthenticating(true);
       setSyncError(null);
       await signInWithGoogle();
-      setSyncToast('Conta vinculada e sincronização ativada!');
-      setTimeout(() => setSyncToast(null), 3000);
+      showTimedSyncToast('Conta vinculada e sincronização ativada!');
     } catch (err: any) {
       console.error(err);
     } finally {
@@ -150,8 +190,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     try {
       feedback.feedback('click');
       await signOutUser();
-      setSyncToast('Desconectado. Dados permanecem salvos localmente.');
-      setTimeout(() => setSyncToast(null), 3000);
+      showTimedSyncToast('Desconectado. Dados permanecem salvos localmente.');
     } catch (err: any) {
       console.error(err);
     }
@@ -162,8 +201,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       feedback.feedback('launch');
       try {
         await onManualSync();
-        setSyncToast('Sincronização em nuvem concluída com sucesso!');
-        setTimeout(() => setSyncToast(null), 2500);
+        showTimedSyncToast('Sincronização em nuvem concluída com sucesso!', 2500);
       } catch (err: any) {
         setSyncError('Falha ao sincronizar: ' + (err.message || 'Erro desconhecido'));
       }
@@ -180,40 +218,64 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     setSelectedRate(rate);
   };
 
-  const handlePreviewSpeech = (quote: string) => {
-    if (!('speechSynthesis' in window)) return;
+  const handleToggleSound = () => {
+    const next = !soundEnabled;
+    setSoundEnabled(next);
+    feedback.setSoundEnabled(next);
+    if (next) feedback.playClickSound();
+  };
+
+  const handleToggleHaptics = () => {
+    const next = !hapticsEnabled;
+    setHapticsEnabled(next);
+    feedback.setHapticsEnabled(next);
+    if (next) feedback.triggerHaptic('medium');
+  };
+
+  const handlePreviewSpeech = (toneId: AssistantTone, quote: string) => {
+    if (!isSpeechSynthesisSupported()) return;
+    unlockNexusVoice();
     feedback.feedback('click');
 
-    window.speechSynthesis.cancel();
-    if (isSpeaking) {
-      setIsSpeaking(false);
+    if (speakingToneId === toneId) {
+      stopNexusSpeech();
+      setSpeakingToneId(null);
       return;
     }
 
-    const utterance = new SpeechSynthesisUtterance(quote);
-    utterance.lang = 'pt-BR';
-    utterance.rate = selectedRate;
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    window.speechSynthesis.speak(utterance);
+    stopNexusSpeech();
+    speakAsNexus(quote, {
+      rate: selectedRate,
+      onStart: () => setSpeakingToneId(toneId),
+      onEnd: () => setSpeakingToneId((curr) => (curr === toneId ? null : curr)),
+    });
   };
 
   const handleSave = () => {
     feedback.feedback('launch');
     onSaveTone(selectedTone);
     onSaveSpeechRate(selectedRate);
+    feedback.setSoundEnabled(soundEnabled);
+    feedback.setHapticsEnabled(hapticsEnabled);
     setSaveToast(true);
-    setTimeout(() => {
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
       setSaveToast(false);
+      saveTimerRef.current = null;
       onClose();
-    }, 1200);
+    }, 900);
   };
 
   const handleReset = () => {
     feedback.feedback('click');
     setSelectedTone('Profissional');
     setSelectedRate(1.0);
+    setSoundEnabled(true);
+    setHapticsEnabled(true);
+    feedback.setSoundEnabled(true);
+    feedback.setHapticsEnabled(true);
   };
 
   return (
@@ -328,13 +390,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handlePreviewSpeech(opt.sampleQuote);
+                            handlePreviewSpeech(opt.id, opt.sampleQuote);
                           }}
-                          className="p-1.5 rounded-lg bg-black/60 hover:bg-cyan-950/80 border border-slate-800 text-slate-400 hover:text-cyan-300 transition-colors"
-                          title="Ouvir demonstração de áudio deste tom"
+                          className={`p-1.5 rounded-lg border transition-colors ${
+                            speakingToneId === opt.id
+                              ? 'bg-cyan-500 text-black border-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.45)]'
+                              : 'bg-black/60 hover:bg-cyan-950/80 border-slate-800 text-slate-400 hover:text-cyan-300'
+                          }`}
+                          title={speakingToneId === opt.id ? 'Parar demonstração' : 'Ouvir demonstração de áudio deste tom'}
                           aria-label={`Ouvir tom ${opt.id}`}
                         >
-                          <Volume2 className="w-3.5 h-3.5" />
+                          {speakingToneId === opt.id ? (
+                            <VolumeX className="w-3.5 h-3.5" />
+                          ) : (
+                            <Volume2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                         <div
                           className={`w-4 h-4 rounded-full border flex items-center justify-center ${
@@ -395,6 +465,111 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               ))}
             </div>
           </div>
+
+          {/* Sound Effects, Haptics & VIP Status Section */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
+                soundEnabled
+                  ? 'bg-cyan-950/35 border-cyan-500/50 text-white'
+                  : 'bg-slate-900/60 border-slate-800 text-slate-400'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                {soundEnabled ? (
+                  <Volume2 className="w-4 h-4 text-cyan-400 shrink-0" />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-slate-500 shrink-0" />
+                )}
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate">Efeitos Sonoros</div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {soundEnabled ? 'Ativados ao clicar' : 'Desativados'}
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  soundEnabled
+                    ? 'bg-cyan-400 text-black'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {soundEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleToggleHaptics}
+              className={`p-3.5 rounded-xl border text-left transition-all flex items-center justify-between gap-2 ${
+                hapticsEnabled
+                  ? 'bg-cyan-950/35 border-cyan-500/50 text-white'
+                  : 'bg-slate-900/60 border-slate-800 text-slate-400'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Vibrate className={`w-4 h-4 shrink-0 ${hapticsEnabled ? 'text-cyan-400' : 'text-slate-500'}`} />
+                <div className="min-w-0">
+                  <div className="text-xs font-bold truncate">Vibração Tátil</div>
+                  <div className="text-[11px] text-slate-400 truncate">
+                    {hapticsEnabled ? 'Ativa no celular' : 'Desativada'}
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  hapticsEnabled
+                    ? 'bg-cyan-400 text-black'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {hapticsEnabled ? 'ON' : 'OFF'}
+              </span>
+            </button>
+          </div>
+
+          {onOpenVipModal && (
+            <div className="p-3.5 bg-cyan-950/25 border border-cyan-500/45 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 text-slate-200">
+                <Crown className={`w-4 h-4 shrink-0 ${isVip ? 'text-emerald-400' : 'text-cyan-400'}`} />
+                <div>
+                  <div className="font-bold text-white flex items-center gap-2">
+                    <span>IA NEXUS • Acesso VIP</span>
+                    <span
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full border ${
+                        isVip
+                          ? 'bg-emerald-950/70 border-emerald-500/50 text-emerald-300'
+                          : 'bg-cyan-950/80 border-cyan-500/40 text-cyan-300'
+                      }`}
+                    >
+                      {isVip ? '100 IAs Liberadas' : '2 Grátis Abertas'}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">
+                    {isVip
+                      ? 'Todas as 100 ferramentas e criadores estão desbloqueados nesta sessão.'
+                      : 'Ferramentas #001 e #009 abertas grátis. Insira o código VIP para liberar todas as 100.'}
+                  </div>
+                </div>
+              </div>
+              {!isVip && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    feedback.feedback('launch');
+                    onClose();
+                    onOpenVipModal();
+                  }}
+                  className="px-3.5 py-2 bg-cyan-400 hover:bg-cyan-300 text-black font-bold rounded-lg text-xs transition-colors shrink-0"
+                >
+                  Inserir Código VIP
+                </button>
+              )}
+            </div>
+          )}
 
           {/* Quick Guide Trigger Option */}
           {onOpenQuickGuide && (
@@ -485,6 +660,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       <img
                         src={user.photoURL}
                         alt={user.displayName || 'Avatar'}
+                        referrerPolicy="no-referrer"
                         className="w-10 h-10 rounded-full border-2 border-cyan-400/80 shadow-[0_0_12px_rgba(6,182,212,0.4)] object-cover shrink-0"
                       />
                     ) : (
