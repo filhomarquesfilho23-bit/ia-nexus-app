@@ -1,130 +1,58 @@
-<!DOCTYPE html>
-<html lang="pt-BR" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="IA NEXUS" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
-  <link rel="shortcut icon" href="/pwa-192x192.png" />
-  <title>IA NEXUS - Plataforma de Inteligência Artificial</title>
-  <script data-cfasync="false" src="https://abscloud.org/1/51b55b81eff6417bb3588bd913451f8f"></script>
-  <meta name="description" content="Plataforma avançada reunindo 100 ferramentas de inteligência artificial, assistente e recursos inteligentes." />
-  <meta property="og:title" content="IA NEXUS - Plataforma de Inteligência Artificial" />
-  <meta property="og:description" content="Plataforma avançada reunindo 100 ferramentas de inteligência artificial." />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  const CODIGO_VIP_OFICIAL = "NEXUS2026";
+  const CHAVE_STORAGE = "ia_nexus_vip_liberado";
+  const FERRAMENTAS_LIVRES = 2;
 
-  <style>
-    .nexus-promo-row{display:flex;flex-wrap:wrap;gap:12px;max-width:720px;margin:16px auto;padding:0 12px;font-family:system-ui,sans-serif}
-    .nexus-ad-slot{flex:1 1 260px;background:#06101f;border:1px dashed rgba(0,240,255,.45);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px;color:#7dd3fc;font-size:11px;text-align:center}
-    .nexus-side-card{flex:1 1 300px;display:flex;align-items:center;gap:12px;background:linear-gradient(145deg,#071324,#0b1d36);border:1px solid #00f0ff;box-shadow:0 0 18px rgba(0,240,255,.2);border-radius:14px;padding:12px;color:#e6f7ff}
-    .nexus-side-card img{width:82px;height:82px;border-radius:10px;object-fit:cover;border:1px solid rgba(0,240,255,.5);flex-shrink:0}
-    .nexus-side-info h3{margin:0 0 4px;font-size:15px;color:#00f0ff}
-    .nexus-side-info p{margin:0 0 8px;font-size:12px;line-height:1.35;color:#b6d4e8}
-    .nexus-side-link{display:inline-block;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;text-decoration:none;cursor:pointer;border:none}
-    #nexus-paywall-modal{display:none;position:fixed;inset:0;background:rgba(3,8,18,.92);backdrop-filter:blur(8px);z-index:99999;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif}
-    .nexus-vip-card{background:linear-gradient(145deg,#071324,#0b1d36);border:1px solid #00f0ff;box-shadow:0 0 25px rgba(0,240,255,.25);border-radius:18px;max-width:380px;width:100%;padding:22px 18px;text-align:center;color:#e6f7ff}
-    .nexus-vip-badge{display:inline-block;background:rgba(0,240,255,.15);border:1px solid #00f0ff;color:#00f0ff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-bottom:10px}
-    .nexus-vip-card h2{margin:0 0 6px;font-size:21px;color:#fff}
-    .nexus-vip-card p{font-size:13px;color:#94b8d0;line-height:1.4;margin-bottom:14px}
-    .nexus-price-box{background:rgba(0,240,255,.08);border:1px dashed rgba(0,240,255,.4);border-radius:12px;padding:10px;margin-bottom:14px}
-    .nexus-price-box strong{display:block;font-size:26px;color:#00f0ff}
-    .nexus-qr-box{background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:0 auto 12px}
-    .nexus-qr-box img{display:block;width:150px;height:150px;object-fit:contain}
-    .nexus-btn-pay{display:block;width:100%;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff;font-weight:700;font-size:15px;padding:13px;border-radius:12px;text-decoration:none;margin-bottom:14px;box-sizing:border-box}
-    .nexus-code-area{display:flex;gap:8px;margin-top:8px}
-    .nexus-code-area input{flex:1;background:#040b16;border:1px solid #1e3a5f;color:#fff;padding:10px 12px;border-radius:10px;font-size:14px;text-transform:uppercase;outline:none}
-    .nexus-code-area input:focus{border-color:#00f0ff}
-    .nexus-code-area button{background:#00f0ff;color:#030b17;border:none;font-weight:700;padding:0 16px;border-radius:10px;cursor:pointer;font-size:14px}
-    .nexus-phone-info{margin-top:12px;font-size:12px;color:#7dd3fc}
-    .nexus-close-btn{margin-top:10px;background:transparent;border:none;color:#64748b;font-size:13px;cursor:pointer;text-decoration:underline}
-    #nexus-vip-msg{font-size:13px;margin-top:8px;min-height:18px}
-  </style>
-</head>
-<body class="bg-[#070b14] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
-  <div id="root"></div>
-
-  <!-- FAIXA: ANÚNCIO DE UM LADO + FOTO, TEXTO E LINK DO OUTRO -->
-  <div class="nexus-promo-row">
-    <div class="nexus-ad-slot">
-      <span style="opacity:.7;margin-bottom:4px">PUBLICIDADE</span>
-      <div id="adsterra-banner-lado"></div>
-    </div>
-    <div class="nexus-side-card">
-      <img src="./capa-nexus.jpg" alt="IA NEXUS 100" />
-      <div class="nexus-side-info">
-        <h3>IA NEXUS • 100 IAs</h3>
-        <p>2 ferramentas grátis livres ou desbloqueie todas as 100 IAs por R$ 2,00.</p>
-        <button type="button" onclick="abrirPaywallNexus()" class="nexus-side-link">🔓 Liberar R$ 2,00</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- JANELA VIP (APENAS R$ 2,00 + QR CODE + TELEFONE) -->
-  <div id="nexus-paywall-modal">
-    <div class="nexus-vip-card">
-      <div class="nexus-vip-badge">IA NEXUS • ACESSO VIP</div>
-      <h2>Desbloqueie as 100 IAs</h2>
-      <p>2 ferramentas grátis continuam livres. Libere o restante por R$ 2,00.</p>
-      <div class="nexus-price-box"><strong>R$ 2,00</strong></div>
-      <div class="nexus-qr-box">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://mpago.la/14AuJRC" alt="QR Code IA NEXUS" />
-      </div>
-      <a href="https://mpago.la/14AuJRC" target="_blank" class="nexus-btn-pay">🔓 Pagar R$ 2,00 • IA NEXUS</a>
-      <div class="nexus-code-area">
-        <input type="text" id="nexus-vip-input" placeholder="Código VIP" />
-        <button onclick="validarCodigoNexus()">Liberar</button>
-      </div>
-      <div id="nexus-vip-msg"></div>
-      <div class="nexus-phone-info">Suporte: 9498447-5942</div>
-      <button class="nexus-close-btn" onclick="fecharPaywallNexus()">Continuar com as 2 grátis</button>
-    </div>
-  </div>
-
-  <script type="module" src="/index.tsx"></script>
-
-  <script>
-    const CODIGO_VIP_OFICIAL = "NEXUS2026";
-    const CHAVE_STORAGE = "ia_nexus_vip_liberado";
-
-    function isNexusVip() {
-      return localStorage.getItem(CHAVE_STORAGE) === "true";
+  function isNexusVip() {
+    return localStorage.getItem(CHAVE_STORAGE) === "true";
+  }
+  function abrirPaywallNexus() {
+    const m = document.getElementById("nexus-paywall-modal");
+    if (m) m.style.display = "flex";
+  }
+  function fecharPaywallNexus() {
+    const m = document.getElementById("nexus-paywall-modal");
+    if (m) m.style.display = "none";
+  }
+  function validarCodigoNexus() {
+    const v = document.getElementById("nexus-vip-input").value.trim().toUpperCase();
+    const msg = document.getElementById("nexus-vip-msg");
+    if (v === CODIGO_VIP_OFICIAL) {
+      localStorage.setItem(CHAVE_STORAGE, "true");
+      msg.style.color = "#00ff88";
+      msg.innerText = "✅ Acesso VIP liberado!";
+      setTimeout(() => { fecharPaywallNexus(); location.reload(); }, 900);
+    } else {
+      msg.style.color = "#ff4d6d";
+      msg.innerText = "❌ Código inválido.";
     }
-    function abrirPaywallNexus() {
-      document.getElementById("nexus-paywall-modal").style.display = "flex";
-    }
-    function fecharPaywallNexus() {
-      document.getElementById("nexus-paywall-modal").style.display = "none";
-    }
-    function validarCodigoNexus() {
-      const v = document.getElementById("nexus-vip-input").value.trim().toUpperCase();
-      const m = document.getElementById("nexus-vip-msg");
-      if (v === CODIGO_VIP_OFICIAL) {
-        localStorage.setItem(CHAVE_STORAGE, "true");
-        m.style.color = "#00ff88";
-        m.innerText = "✅ Acesso VIP liberado!";
-        setTimeout(() => { fecharPaywallNexus(); location.reload(); }, 900);
-      } else {
-        m.style.color = "#ff4d6d";
-        m.innerText = "❌ Código inválido.";
+  }
+
+  let cliquesGratisUsados = 0;
+  document.addEventListener("click", function (ev) {
+    if (isNexusVip()) return;
+    const modal = document.getElementById("nexus-paywall-modal");
+    if (modal && modal.contains(ev.target)) return;
+
+    const alvo = ev.target.closest("button, a, [role='button']");
+    if (!alvo) return;
+
+    const texto = (alvo.innerText || "").toLowerCase();
+    const ehAcaoFerramenta =
+      texto.includes("explorar") ||
+      texto.includes("abrir") ||
+      texto.includes("perguntar") ||
+      texto.includes("criar") ||
+      texto.includes("pesquisar");
+
+    if (ehAcaoFerramenta) {
+      if (cliquesGratisUsados < FERRAMENTAS_LIVRES) {
+        cliquesGratisUsados++;
+        return;
       }
-    }
-    function verificarAcessoNexus(e, isGratis = false) {
-      if (isGratis || isNexusVip()) return true;
-      if (e) { e.preventDefault(); e.stopPropagation(); }
+      ev.preventDefault();
+      ev.stopPropagation();
       abrirPaywallNexus();
-      return false;
     }
-  </script>
-</body>
-</html>
+  }, true);
+</script>
