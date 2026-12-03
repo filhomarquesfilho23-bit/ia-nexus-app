@@ -13,6 +13,7 @@ import {
   Mic,
   MicOff,
   X,
+  Lock,
 } from 'lucide-react';
 import { feedback } from '../utils/feedback';
 import { getToolRobotImage, getCategoryRobotImage } from '../utils/robotAvatars';
@@ -34,6 +35,8 @@ interface ToolsCatalogProps {
   focusToolId?: string | null;
   focusNonce?: number;
   onClearHighlights?: () => void;
+  isVip?: boolean;
+  freeToolIds?: readonly string[];
 }
 
 const normalizeStr = (str: string) =>
@@ -56,6 +59,8 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
   focusToolId = null,
   focusNonce = 0,
   onClearHighlights,
+  isVip = false,
+  freeToolIds = ['001', '009'],
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<ToolCategory | 'all'>(initialCategory);
   const [internalSearch, setInternalSearch] = useState('');
@@ -338,6 +343,8 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
             const isFav = favorites.includes(tool.id) || favorites.includes(`tool-${tool.number}`);
             const isScannerTool = tool.id === '079' || tool.number === 79;
             const isHighlighted = highlightedToolIds.includes(tool.id);
+            const isFreeOpen = freeToolIds.includes(tool.id);
+            const isLocked = !isVip && !isFreeOpen;
             const robotPhoto = getToolRobotImage(tool.number, tool.category);
 
             return (
@@ -355,9 +362,11 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                 className={`group relative backdrop-blur-md border rounded-[28px] p-3 sm:p-3.5 flex flex-col items-center text-center justify-between transition-all duration-300 cursor-pointer hover:-translate-y-0.5 ${
                   isHighlighted
                     ? 'bg-[#00ffff]/14 border-2 border-[#00ffff] shadow-[0_0_32px_rgba(0,255,255,0.68)] ring-2 ring-[#00ffff]/80 scale-[1.02] z-10'
-                    : isScannerTool
-                      ? 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-[#00e5ff]/80 hover:border-[#00e5ff] shadow-[0_0_24px_rgba(0,229,255,0.3)]'
-                      : 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-cyan-500/25 hover:border-[#00e5ff]/85 hover:shadow-[0_0_24px_rgba(0,229,255,0.24)]'
+                    : isFreeOpen && !isVip
+                      ? 'bg-[#04141c]/68 hover:bg-[#082432]/82 border-emerald-400/70 hover:border-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.28)]'
+                      : isScannerTool
+                        ? 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-[#00e5ff]/80 hover:border-[#00e5ff] shadow-[0_0_24px_rgba(0,229,255,0.3)]'
+                        : 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-cyan-500/25 hover:border-[#00e5ff]/85 hover:shadow-[0_0_24px_rgba(0,229,255,0.24)]'
                 }`}
               >
                 {isHighlighted && (
@@ -365,11 +374,18 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                     Destaque IA
                   </span>
                 )}
-                {/* Top row: Number + Favorite */}
+                {/* Top row: Number + Free/VIP Status + Favorite */}
                 <div className="w-full flex items-center justify-between gap-1 mb-1.5">
-                  <span className={`text-[10px] font-mono font-bold ${isHighlighted ? 'text-[#00ffff]' : 'text-[#00e5ff]'}`}>
-                    #{tool.id}
-                  </span>
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className={`text-[10px] font-mono font-bold ${isHighlighted ? 'text-[#00ffff]' : 'text-[#00e5ff]'}`}>
+                      #{tool.id}
+                    </span>
+                    {!isVip && isFreeOpen && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/70 text-[8px] font-black uppercase tracking-wide text-emerald-300">
+                        Grátis
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
@@ -436,12 +452,16 @@ export const ToolsCatalog: React.FC<ToolsCatalogProps> = ({
                         : 'bg-[#00e5ff]/12 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/50 hover:border-[#00e5ff]'
                     }`}
                   >
-                    {isScannerTool ? (
+                    {isLocked ? (
+                      <Lock className="w-3 h-3 shrink-0" />
+                    ) : isScannerTool ? (
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                     ) : (
                       <Zap className="w-3.5 h-3.5 shrink-0" />
                     )}
-                    <span className="truncate">{isScannerTool ? 'Escanear' : 'Abrir IA'}</span>
+                    <span className="truncate">
+                      {isLocked ? 'VIP' : isScannerTool ? 'Escanear' : 'Abrir IA'}
+                    </span>
                     <ArrowUpRight className="w-3 h-3 shrink-0" />
                   </button>
 

@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer as createViteServer } from 'vite';
 import path from 'path';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 
@@ -283,7 +284,7 @@ async function startServer() {
   <div class="card">
     <div class="logo">N</div>
     <h1>IA <span>NEXUS</span></h1>
-    <p>Abrindo o aplicativo oficial com 100 ferramentas de IA, Voz Nexus, Scanner Universal e Agente Tela...</p>
+    <p>Abrindo o aplicativo oficial com 100 ferramentas de IA, Voz Nexus e Agente Tela...</p>
     <a class="btn" href="${safeHref}">Abrir IA NEXUS Agora</a>
     <div class="hint">Dica: No navegador, toque no menu (⋮) &gt; Instalar aplicativo para fixar o ícone N na tela inicial.</div>
   </div>
@@ -309,6 +310,139 @@ async function startServer() {
     res.setHeader('Content-Disposition', 'attachment; filename="IA-NEXUS.url"');
     res.setHeader('Cache-Control', 'no-store');
     res.send(shortcutContent);
+  });
+
+  // Server-side VIP access code verification & HMAC Bearer session tokens
+  const VIP_SESSION_SECRET =
+    process.env.VIP_SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+  const VIP_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+  let claimedVipCodeRecord: { salt: Buffer; hash: Buffer } | null = null;
+  const vipAttemptsByIp = new Map<string, { count: number; resetAt: number }>();
+
+  const getEnvVipCode = (): string => (process.env.NEXUS_VIP_CODE || '').trim().toUpperCase();
+
+  const sha256Buffer = (value: string): Buffer =>
+    crypto.createHash('sha256').update(value, 'utf8').digest();
+
+  const signVipToken = (): string => {
+    const payload = Buffer.from(
+      JSON.stringify({
+        vip: true,
+        exp: Date.now() + VIP_TOKEN_TTL_MS,
+        nonce: crypto.randomBytes(8).toString('hex'),
+      })
+    ).toString('base64url');
+    const sig = crypto
+      .createHmac('sha256', VIP_SESSION_SECRET)
+      .update(payload)
+      .digest('base64url');
+    return `${payload}.${sig}`;
+  };
+
+  const verifyVipToken = (token: string | undefined): boolean => {
+    if (!token || typeof token !== 'string') return false;
+    const parts = token.split('.');
+    if (parts.length !== 2) return false;
+    const [payload, sig] = parts;
+    const expectedSig = crypto
+      .createHmac('sha256', VIP_SESSION_SECRET)
+      .update(payload)
+      .digest('base64url');
+    const sigBuf = Buffer.from(sig, 'utf8');
+    const expBuf = Buffer.from(expectedSig, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return false;
+    }
+    try {
+      const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as {
+        vip?: boolean;
+        exp?: number;
+      };
+      return decoded.vip === true && typeof decoded.exp === 'number' && decoded.exp > Date.now();
+    } catch {
+      return false;
+    }
+  };
+
+  const extractBearerToken = (req: express.Request): string | undefined => {
+    const authHeader = req.headers.authorization;
+    if (typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+      return undefined;
+    }
+    return authHeader.slice(7).trim();
+  };
+
+  app.get('/api/vip/status', (req, res) => {
+    const token = extractBearerToken(req);
+    const isVip = verifyVipToken(token);
+    const needsSetup = !getEnvVipCode() && !claimedVipCodeRecord;
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ isVip, needsSetup });
+  });
+
+  app.post('/api/vip/setup', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (getEnvVipCode() || claimedVipCodeRecord) {
+      return res.status(409).json({ error: 'Código VIP já configurado.' });
+    }
+    const rawCode = req.body?.code;
+    if (typeof rawCode !== 'string') {
+      return res.status(400).json({ error: 'Informe um código VIP válido.' });
+    }
+    const normalized = rawCode.trim().toUpperCase();
+    if (normalized.length < 4 || normalized.length > 64) {
+      return res.status(400).json({ error: 'O código VIP deve ter entre 4 e 64 caracteres.' });
+    }
+    const salt = crypto.randomBytes(16);
+    const hash = crypto.scryptSync(normalized, salt, 64);
+    claimedVipCodeRecord = { salt, hash };
+    return res.json({ ok: true, token: signVipToken() });
+  });
+
+  app.post('/api/vip/verify', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const clientIp = req.ip || 'unknown';
+    const now = Date.now();
+    const bucket = vipAttemptsByIp.get(clientIp);
+    if (bucket && bucket.resetAt > now && bucket.count >= 20) {
+      return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos.' });
+    }
+
+    const rawCode = req.body?.code;
+    if (typeof rawCode !== 'string') {
+      return res.status(400).json({ error: 'Informe o código VIP.' });
+    }
+    const normalized = rawCode.trim().toUpperCase();
+    if (!normalized || normalized.length > 64) {
+      return res.status(400).json({ error: 'Código inválido.' });
+    }
+
+    const envCode = getEnvVipCode();
+    if (!envCode && !claimedVipCodeRecord) {
+      return res.status(400).json({ error: 'Código VIP ainda não configurado.' });
+    }
+
+    let isMatch = false;
+    if (envCode) {
+      isMatch = crypto.timingSafeEqual(sha256Buffer(normalized), sha256Buffer(envCode));
+    } else if (claimedVipCodeRecord) {
+      const derived = crypto.scryptSync(normalized, claimedVipCodeRecord.salt, 64);
+      isMatch =
+        derived.length === claimedVipCodeRecord.hash.length &&
+        crypto.timingSafeEqual(derived, claimedVipCodeRecord.hash);
+    }
+
+    if (!isMatch) {
+      const nextCount = bucket && bucket.resetAt > now ? bucket.count + 1 : 1;
+      vipAttemptsByIp.set(clientIp, {
+        count: nextCount,
+        resetAt: bucket && bucket.resetAt > now ? bucket.resetAt : now + 15 * 60 * 1000,
+      });
+      return res.status(401).json({ error: 'Código inválido.' });
+    }
+
+    vipAttemptsByIp.delete(clientIp);
+    return res.json({ ok: true, token: signVipToken() });
   });
 
   // Hook Vite in development mode

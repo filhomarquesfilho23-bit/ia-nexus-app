@@ -37,6 +37,11 @@ import { AppSplashScreen } from './components/AppSplashScreen';
 import { BlinkingRobotAvatar } from './components/BlinkingRobotAvatar';
 import { DeepSpaceStarfield } from './components/DeepSpaceStarfield';
 import { AppUpdateToast } from './components/AppUpdateToast';
+import {
+  VipPaywallModal,
+  FREE_OPEN_TOOL_IDS,
+  isFreeOpenTool,
+} from './components/VipPaywallModal';
 import { feedback } from './utils/feedback';
 import { getToolRobotImage, getCategoryRobotImage } from './utils/robotAvatars';
 import { speakAsNexus } from './utils/nexusVoice';
@@ -46,6 +51,7 @@ import {
   Smartphone,
   BookOpen,
   Mic,
+  Lock,
 } from 'lucide-react';
 
 const normalizeStr = (str: string) =>
@@ -107,10 +113,44 @@ export default function App() {
   const [focusToolId, setFocusToolId] = useState<string | null>(null);
   const [focusNonce, setFocusNonce] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [vipToken, setVipToken] = useState<string | null>(null);
+  const [isVipPaywallOpen, setIsVipPaywallOpen] = useState(false);
+  const pendingVipActionRef = useRef<(() => void) | null>(null);
+
+  const isVip = Boolean(vipToken);
+
+  const requireVipOrRun = (action: () => void) => {
+    if (isVip) {
+      action();
+      return;
+    }
+    pendingVipActionRef.current = action;
+    setIsVipPaywallOpen(true);
+  };
 
   const handleSelectTool = (tool: AITool, autoStartVoice = false) => {
-    setToolAutoStartVoice(autoStartVoice);
-    setSelectedTool(tool);
+    if (isVip || isFreeOpenTool(tool.id)) {
+      setToolAutoStartVoice(autoStartVoice);
+      setSelectedTool(tool);
+      return;
+    }
+    pendingVipActionRef.current = () => {
+      setToolAutoStartVoice(autoStartVoice);
+      setSelectedTool(tool);
+    };
+    setIsVipPaywallOpen(true);
+  };
+
+  const openSecurityScannerGated = () => {
+    requireVipOrRun(() => setIsSecurityScannerOpen(true));
+  };
+
+  const openSiteBuilderGated = () => {
+    requireVipOrRun(() => setIsSiteBuilderOpen(true));
+  };
+
+  const openGameBuilderGated = () => {
+    requireVipOrRun(() => setIsGameBuilderOpen(true));
   };
 
   const openSupportAI = (query = '', autoSpeak = true) => {
@@ -631,7 +671,7 @@ export default function App() {
         matchingCount={matchingToolsCount}
         totalCount={TOOLS_DATA.length}
         onManualSync={handleManualSync}
-        onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+        onOpenSecurityScanner={openSecurityScannerGated}
         onOpenAgenteTela={() => openAgenteTela('guide')}
         onNavigateToPricing={handleScrollToPricing}
       />
@@ -644,9 +684,9 @@ export default function App() {
             <HeroSection
               onSendMessage={handleSendMessage}
               onExploreTools={() => setActiveTab('tools')}
-              onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
-              onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
-              onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
+              onOpenSecurityScanner={openSecurityScannerGated}
+              onOpenSiteBuilder={openSiteBuilderGated}
+              onOpenGameBuilder={openGameBuilderGated}
               onOpenSupportAI={(q, autoSpeak) => openSupportAI(q || '', autoSpeak ?? true)}
               onSelectTool={(tool, autoVoice) => handleSelectTool(tool, autoVoice)}
               onSelectLibraryTool={(libTool) => setSelectedLibraryTool(libTool)}
@@ -804,20 +844,33 @@ export default function App() {
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 {TOOLS_DATA.filter((t) => [1, 9, 18, 42, 60, 85].includes(t.number)).map((tool) => {
                   const robotPhoto = getToolRobotImage(tool.number, tool.category);
+                  const isFreeOpen = isFreeOpenTool(tool.id);
+                  const isLocked = !isVip && !isFreeOpen;
                   return (
                     <div
                       key={tool.id}
                       onClick={() => {
                         feedback.feedback('launch');
-                        setSelectedTool(tool);
+                        handleSelectTool(tool, false);
                       }}
-                      className="group p-3.5 bg-[#040c18]/56 hover:bg-[#081c30]/74 backdrop-blur-md border border-cyan-500/25 hover:border-[#00e5ff] rounded-[28px] flex flex-col items-center text-center justify-between transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-[0_0_24px_rgba(0,229,255,0.28)]"
+                      className={`group p-3.5 backdrop-blur-md border rounded-[28px] flex flex-col items-center text-center justify-between transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
+                        isFreeOpen && !isVip
+                          ? 'bg-[#04141c]/68 hover:bg-[#082432]/82 border-emerald-400/70 hover:border-emerald-300 shadow-[0_0_24px_rgba(16,185,129,0.28)]'
+                          : 'bg-[#040c18]/56 hover:bg-[#081c30]/74 border-cyan-500/25 hover:border-[#00e5ff] hover:shadow-[0_0_24px_rgba(0,229,255,0.28)]'
+                      }`}
                     >
-                      <div className="w-full flex items-center justify-between text-[10px] mb-1.5">
-                        <span className="font-mono text-[#00e5ff] font-bold">
-                          #{tool.number.toString().padStart(2, '0')}
-                        </span>
-                        <span className="text-slate-400 truncate max-w-[80px]">{tool.category}</span>
+                      <div className="w-full flex items-center justify-between text-[10px] mb-1.5 gap-1">
+                        <div className="flex items-center gap-1 min-w-0">
+                          <span className="font-mono text-[#00e5ff] font-bold">
+                            #{tool.number.toString().padStart(2, '0')}
+                          </span>
+                          {!isVip && isFreeOpen && (
+                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/70 text-[8px] font-black uppercase text-emerald-300">
+                              Grátis
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-slate-400 truncate max-w-[70px]">{tool.category}</span>
                       </div>
 
                       <div className="relative mb-2.5">
@@ -852,7 +905,8 @@ export default function App() {
                           }}
                           className="flex-1 py-2 px-2.5 bg-[#00e5ff]/12 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black text-[11px] font-bold rounded-full border border-[#00e5ff]/50 hover:border-[#00e5ff] flex items-center justify-center gap-1 transition-all active:scale-95 min-w-0"
                         >
-                          <span className="truncate">Abrir</span>
+                          {isLocked && <Lock className="w-3 h-3 shrink-0" />}
+                          <span className="truncate">{isLocked ? 'VIP' : 'Abrir'}</span>
                           <ArrowRight className="w-3 h-3 shrink-0" />
                         </button>
                         <button
@@ -884,7 +938,7 @@ export default function App() {
                 onToggleFavorite={toggleFavorite}
                 searchQuery={searchQuery}
                 onSearchChange={handleSearchChange}
-                onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+                onOpenSecurityScanner={openSecurityScannerGated}
                 highlightedToolIds={highlightedToolIds}
                 focusToolId={focusToolId}
                 focusNonce={focusNonce}
@@ -892,6 +946,8 @@ export default function App() {
                   setHighlightedToolIds([]);
                   setFocusToolId(null);
                 }}
+                isVip={isVip}
+                freeToolIds={FREE_OPEN_TOOL_IDS}
               />
             </div>
 
@@ -913,7 +969,7 @@ export default function App() {
             onToggleFavorite={toggleFavorite}
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
-            onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+            onOpenSecurityScanner={openSecurityScannerGated}
             highlightedToolIds={highlightedToolIds}
             focusToolId={focusToolId}
             focusNonce={focusNonce}
@@ -921,6 +977,8 @@ export default function App() {
               setHighlightedToolIds([]);
               setFocusToolId(null);
             }}
+            isVip={isVip}
+            freeToolIds={FREE_OPEN_TOOL_IDS}
           />
         )}
 
@@ -1029,7 +1087,7 @@ export default function App() {
           currentTone={assistantTone}
           speechRate={speechRate}
           onOpenSettings={() => setIsSettingsOpen(true)}
-          onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+          onOpenSecurityScanner={openSecurityScannerGated}
           onNavigateToPricing={handleScrollToPricing}
           onHighlightCatalogTools={handleFocusCatalogTools}
         />
@@ -1086,9 +1144,9 @@ export default function App() {
             if (query) setSearchQuery(query);
             setActiveTab('tools');
           }}
-          onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
-          onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
-          onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+          onOpenSiteBuilder={openSiteBuilderGated}
+          onOpenGameBuilder={openGameBuilderGated}
+          onOpenSecurityScanner={openSecurityScannerGated}
           onOpenChat={() => setIsChatOpen(true)}
           onOpenAgenteTela={() => openAgenteTela('guide')}
           onOpenSettings={() => setIsSettingsOpen(true)}
@@ -1110,9 +1168,9 @@ export default function App() {
           onClose={() => setIsAgenteTelaOpen(false)}
           initialTab={agenteTelaTab}
           onNavigateTab={(tab) => setActiveTab(tab)}
-          onOpenSiteBuilder={() => setIsSiteBuilderOpen(true)}
-          onOpenGameBuilder={() => setIsGameBuilderOpen(true)}
-          onOpenSecurityScanner={() => setIsSecurityScannerOpen(true)}
+          onOpenSiteBuilder={openSiteBuilderGated}
+          onOpenGameBuilder={openGameBuilderGated}
+          onOpenSecurityScanner={openSecurityScannerGated}
           onMaintenanceCompleted={(report) => {
             const baseTool = TOOLS_DATA[0];
             handleRecordToolHistory(
@@ -1203,7 +1261,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 feedback.feedback('launch');
-                setIsSiteBuilderOpen(true);
+                openSiteBuilderGated();
               }}
               className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 font-semibold transition-all"
             >
@@ -1213,7 +1271,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 feedback.feedback('launch');
-                setIsGameBuilderOpen(true);
+                openGameBuilderGated();
               }}
               className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 font-semibold transition-all"
             >
@@ -1223,7 +1281,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 feedback.feedback('launch');
-                setIsSecurityScannerOpen(true);
+                openSecurityScannerGated();
               }}
               className="px-3 py-1.5 rounded-lg bg-slate-950 hover:bg-[#00e5ff] text-[#00e5ff] hover:text-black border border-[#00e5ff]/40 font-semibold transition-all"
             >
@@ -1273,6 +1331,26 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* IA NEXUS Acesso VIP Paywall Modal */}
+      <VipPaywallModal
+        isOpen={isVipPaywallOpen}
+        onClose={() => {
+          pendingVipActionRef.current = null;
+          setIsVipPaywallOpen(false);
+        }}
+        vipToken={vipToken}
+        onVipUnlocked={(token) => {
+          setVipToken(token);
+          setIsVipPaywallOpen(false);
+          const pending = pendingVipActionRef.current;
+          pendingVipActionRef.current = null;
+          if (pending) {
+            pending();
+          }
+        }}
+        onVipInvalidated={() => setVipToken(null)}
+      />
     </div>
   );
 }
