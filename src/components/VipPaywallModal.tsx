@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const QR_CODE_IMAGE = '/qrcode-r10.jpg';
+const QR_CODE_IMAGE = '/IMG-20261204-WA0009.jpg';
 const SUPPORT_PHONE = '9498447-5942';
 
 export const FREE_OPEN_TOOL_IDS = ['001', '009'] as const;
@@ -135,7 +135,7 @@ export const VipPaywallModal: React.FC<VipPaywallModalProps> = ({
         </h2>
 
         <p className="mb-3.5 text-[13px] leading-snug text-[#94b8d0]">
-          As 2 ferramentas grátis (<span className="font-semibold text-[#00f0ff]">#001 Nexus Core Chat</span> e <span className="font-semibold text-[#00f0ff]">#009 Vector Brand Master</span>) continuam abertas. Libere todas as 100 IAs por R$ 10,00 (pagamento único).
+          As 2 ferramentas grátis (<span className="font-semibold text-[#00f0ff]">#001 Nexus Core Chat</span> e <span className="font-semibold text-[#00f0ff]">#009 Vector Brand Master</span>) continuam abertas. Libere todas as 100 IAs por R$ 10,00 (pagamento único — paga só uma vez).
         </p>
 
         <div className="mb-3.5 rounded-xl border border-dashed border-[#00f0ff]/40 bg-[#00f0ff]/8 p-2.5">
@@ -143,7 +143,7 @@ export const VipPaywallModal: React.FC<VipPaywallModalProps> = ({
             R$ 10,00
           </strong>
           <span className="block text-xs font-semibold text-[#7dd3fc]">
-            Pagamento único • IA NEXUS
+            Pagamento único (paga só uma vez) • IA NEXUS
           </span>
         </div>
 
