@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 
-const PAYMENT_URL = 'https://mpago.la/14AuJRC';
-const QR_CODE_URL =
-  'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fmpago.la%2F14AuJRC';
+const QR_CODE_IMAGE = '/qrcode-r10.jpg';
 const SUPPORT_PHONE = '9498447-5942';
 
 export const FREE_OPEN_TOOL_IDS = ['001', '009'] as const;
@@ -137,31 +135,34 @@ export const VipPaywallModal: React.FC<VipPaywallModalProps> = ({
         </h2>
 
         <p className="mb-3.5 text-[13px] leading-snug text-[#94b8d0]">
-          As 2 ferramentas grátis (<span className="font-semibold text-[#00f0ff]">#001 Nexus Core Chat</span> e <span className="font-semibold text-[#00f0ff]">#009 Vector Brand Master</span>) continuam abertas. Libere todas as 100 IAs por R$ 2,00.
+          As 2 ferramentas grátis (<span className="font-semibold text-[#00f0ff]">#001 Nexus Core Chat</span> e <span className="font-semibold text-[#00f0ff]">#009 Vector Brand Master</span>) continuam abertas. Libere todas as 100 IAs por R$ 10,00 (pagamento único).
         </p>
 
         <div className="mb-3.5 rounded-xl border border-dashed border-[#00f0ff]/40 bg-[#00f0ff]/8 p-2.5">
           <strong className="block text-[26px] font-extrabold text-[#00f0ff]">
-            R$ 2,00
+            R$ 10,00
           </strong>
+          <span className="block text-xs font-semibold text-[#7dd3fc]">
+            Pagamento único • IA NEXUS
+          </span>
         </div>
 
         <div className="mx-auto mb-3 inline-block rounded-xl bg-white p-2.5">
           <img
-            src={QR_CODE_URL}
-            alt="QR Code IA NEXUS"
+            src={QR_CODE_IMAGE}
+            alt="QR Code R$ 10,00 IA NEXUS"
             referrerPolicy="no-referrer"
             className="block h-[150px] w-[150px] object-contain"
           />
         </div>
 
         <a
-          href={PAYMENT_URL}
+          href={QR_CODE_IMAGE}
           target="_blank"
           rel="noopener noreferrer"
           className="mb-3.5 block w-full rounded-xl bg-gradient-to-r from-[#00c6ff] to-[#0072ff] px-3 py-3 text-[15px] font-bold text-white shadow-[0_0_16px_rgba(0,198,255,0.3)] transition-opacity hover:opacity-95"
         >
-          🔓 Pagar R$ 2,00 • IA NEXUS
+          🔓 Pagar R$ 10,00 • IA NEXUS
         </a>
 
         {needsSetup && (
